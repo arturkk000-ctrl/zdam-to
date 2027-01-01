@@ -276,6 +276,14 @@
         'stroke-width': 5.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         'stroke-dasharray': '0.1 13'
       }));
+      // Completed driven trail overlay (updates live during continuous drive)
+      this.drivenTrailEl = el('path', {
+        id: 'map-driven-trail',
+        d: '', fill: 'none', stroke: '#c8561d',
+        'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        opacity: '0.78'
+      });
+      g.appendChild(this.drivenTrailEl);
 
       // Floating Google Maps time/distance pill near final leg
       const badge = el('g', { transform: 'translate(544, 404)' });
@@ -369,7 +377,25 @@
       g.appendChild(this.carEl);
     }
 
-    updateStopsState(activeId, answersMap) {
+    setDrivenTrailToRouteIdx(routeIdx, extraPoint) {
+      if (!this.drivenTrailEl) return;
+      const pts = this.data.ROUTE_POLYLINE;
+      const clamped = Math.max(0, Math.min(pts.length - 1, routeIdx));
+      const slice = pts.slice(0, clamped + 1);
+      if (extraPoint) slice.push(extraPoint);
+      if (slice.length < 2) {
+        this.drivenTrailEl.setAttribute('d', '');
+        return;
+      }
+      const d = slice.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      this.drivenTrailEl.setAttribute('d', d);
+    }
+
+    updateStopsState(activeId, answersMap, opts) {
+      const o = opts || {};
+      const hideResults = Boolean(o.hideResults);
+      const skipCarMove = Boolean(o.skipCarMove);
+
       this.data.SCENARIOS.forEach((sc) => {
         const node = this.stopNodes[sc.id];
         if (!node) return;
@@ -387,6 +413,13 @@
           label.setAttribute('fill', '#fff');
           pulse.classList.add('is-pulsing');
           this.stopsLayer.appendChild(node);
+        } else if (ans && hideResults) {
+          // Neutral recorded marker during blind full-route drive
+          body.setAttribute('fill', '#4f5b9e');
+          body.setAttribute('stroke', '#fff');
+          body.setAttribute('r', '10');
+          label.setAttribute('fill', '#fff');
+          pulse.classList.remove('is-pulsing');
         } else if (ans && ans.correct) {
           body.setAttribute('fill', '#2d6a3e');
           body.setAttribute('stroke', '#fff');
@@ -409,13 +442,99 @@
       });
 
       const targetSc = this.data.SCENARIOS.find((s) => s.id === activeId);
-      if (targetSc) {
+      if (targetSc && !skipCarMove) {
+        this.setDrivenTrailToRouteIdx(targetSc.mapPos.routeIdx || 0);
         this.animateCarTo(targetSc.mapPos);
         if (this.osmMap && this.osmCarMarker) {
           this.osmCarMarker.setLatLng([targetSc.mapPos.lat, targetSc.mapPos.lng]);
           this.osmMap.panTo([targetSc.mapPos.lat, targetSc.mapPos.lng], { animate: true });
         }
       }
+    }
+
+    /**
+     * Smoothly drive the Kia Rio IV marker segment-by-segment along ROUTE_POLYLINE
+     */
+    driveCarAlongRoute(fromIdx, toIdx, durationMs, onDone) {
+      if (this.animFrame) cancelAnimationFrame(this.animFrame);
+      const pts = this.data.ROUTE_POLYLINE;
+      const startI = Math.max(0, Math.min(pts.length - 1, fromIdx));
+      const endI = Math.max(0, Math.min(pts.length - 1, toIdx));
+
+      const path = [];
+      if (startI <= endI) {
+        for (let i = startI; i <= endI; i++) path.push(pts[i]);
+      } else {
+        for (let i = startI; i >= endI; i--) path.push(pts[i]);
+      }
+
+      if (path.length < 2) {
+        this.setDrivenTrailToRouteIdx(endI);
+        if (onDone) onDone();
+        return;
+      }
+
+      // Compute cumulative segment lengths for constant-speed driving
+      const segLens = [];
+      let totalLen = 0;
+      for (let i = 0; i < path.length - 1; i++) {
+        const l = Math.hypot(path[i + 1].x - path[i].x, path[i + 1].y - path[i].y);
+        segLens.push(l);
+        totalLen += l;
+      }
+
+      const carRot = this.carEl.querySelector('.car-rot');
+      const dur = durationMs || 1800;
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / dur);
+        // Gentle ease-in-out like real acceleration & braking
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const targetDist = eased * totalLen;
+
+        let accum = 0;
+        let segIdx = 0;
+        while (segIdx < segLens.length - 1 && accum + segLens[segIdx] < targetDist) {
+          accum += segLens[segIdx];
+          segIdx++;
+        }
+
+        const segL = Math.max(0.001, segLens[segIdx]);
+        const localT = Math.min(1, Math.max(0, (targetDist - accum) / segL));
+        const p0 = path[segIdx];
+        const p1 = path[segIdx + 1];
+        const cx = p0.x + (p1.x - p0.x) * localT;
+        const cy = p0.y + (p1.y - p0.y) * localT;
+        const clat = p0.lat + (p1.lat - p0.lat) * localT;
+        const clng = p0.lng + (p1.lng - p0.lng) * localT;
+        const angleDeg = (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI + 90;
+
+        this.currentCarPos.x = cx;
+        this.currentCarPos.y = cy;
+        this.carEl.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+        carRot.setAttribute('transform', `rotate(${angleDeg.toFixed(1)})`);
+
+        if (startI <= endI) {
+          this.setDrivenTrailToRouteIdx(startI + segIdx, { x: cx, y: cy });
+        }
+
+        if (this.osmMap && this.osmCarMarker) {
+          this.osmCarMarker.setLatLng([clat, clng]);
+        }
+
+        if (t < 1) {
+          this.animFrame = requestAnimationFrame(step);
+        } else {
+          this.setDrivenTrailToRouteIdx(endI);
+          if (this.osmMap) {
+            this.osmMap.panTo([pts[endI].lat, pts[endI].lng], { animate: true });
+          }
+          if (onDone) onDone();
+        }
+      };
+
+      this.animFrame = requestAnimationFrame(step);
     }
 
     animateCarTo(targetPos) {

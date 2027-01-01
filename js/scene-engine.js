@@ -35,8 +35,10 @@
       this.ctx = canvas.getContext('2d');
       this.onSpeedChange = (opts && opts.onSpeedChange) || function () {};
       this.scenario = null;
-      this.phase = 'approaching'; // 'approaching' | 'decision' | 'outcome'
+      this.phase = 'approaching'; // 'approaching' | 'decision' | 'outcome' | 'transit'
       this.outcomeCorrect = null;
+      this.transitData = null;
+      this.onTransitComplete = null;
       this.paused = false;
       this.time = 0;
       this.phaseTime = 0;
@@ -63,12 +65,28 @@
 
     loadScenario(scenario) {
       this.scenario = scenario;
+      this.transitData = null;
+      this.onTransitComplete = null;
       this.phase = 'approaching';
       this.outcomeCorrect = null;
       this.phaseTime = 0;
       this.time = 0;
       this.paused = false;
       this.onSpeedChange(scenario.approachSpeed);
+    }
+
+    startTransit(fromScenario, toScenario, durationSec, distanceMeters, onComplete) {
+      this.phase = 'transit';
+      this.phaseTime = 0;
+      this.paused = false;
+      this.transitData = {
+        from: fromScenario,
+        to: toScenario,
+        duration: durationSec || 2.2,
+        distanceMeters: distanceMeters || 330
+      };
+      this.onTransitComplete = onComplete || null;
+      this.onSpeedChange(44);
     }
 
     triggerOutcome(isCorrect) {
@@ -100,10 +118,14 @@
           if (this.phase === 'approaching' && this.phaseTime > 2.4) {
             this.phase = 'decision';
             this.phaseTime = 0;
+          } else if (this.phase === 'transit' && this.transitData && this.phaseTime >= this.transitData.duration) {
+            const cb = this.onTransitComplete;
+            this.onTransitComplete = null;
+            if (cb) cb();
           }
           if (this.scenario && this.soundEnabled) {
             const usesBlinker = ['turnRightPedestrian', 'greenArrow', 'parkingCrossing'].includes(this.scenario.sceneType);
-            if (usesBlinker && this.phase !== 'outcome') {
+            if (usesBlinker && this.phase !== 'outcome' && this.phase !== 'transit') {
               this.blinkerTickAccum += dt;
               if (this.blinkerTickAccum > 0.55) {
                 this.blinkerTickAccum = 0;
@@ -490,6 +512,12 @@
       ctx.save();
       ctx.scale(this.scaleX, this.scaleY);
 
+      if (this.phase === 'transit' && this.transitData) {
+        this.renderTransit(ctx);
+        ctx.restore();
+        return;
+      }
+
       if (!this.scenario) {
         ctx.fillStyle = PAL.grass;
         ctx.fillRect(0, 0, BASE_W, BASE_H);
@@ -534,6 +562,110 @@
       }
 
       ctx.restore();
+    }
+
+    // 0. Smooth continuous street driving animation between Elbląg route stops
+    renderTransit(ctx) {
+      const td = this.transitData;
+      const progress = Math.min(1, this.phaseTime / Math.max(0.4, td.duration));
+      const speedCurve = Math.sin(progress * Math.PI); // gentle accel -> cruise -> decel
+      const kmh = Math.round(22 + speedCurve * 26);
+      this.onSpeedChange(kmh);
+
+      const scrollSpeed = 240 + speedCurve * 220;
+      const scroll = (this.phaseTime * scrollSpeed) % 480;
+      const dashScroll = (this.phaseTime * scrollSpeed) % 64;
+
+      // Grass verges
+      ctx.fillStyle = PAL.grass;
+      ctx.fillRect(0, 0, BASE_W, BASE_H);
+
+      // Scrolling residential blocks / lawns silhouette
+      for (let i = -1; i < 4; i++) {
+        const by = (i * 210 + scroll * 0.9) % 720 - 160;
+        ctx.fillStyle = PAL.grassAlt;
+        ctx.fillRect(0, by, 130, 88);
+        ctx.fillRect(510, by + 54, 130, 88);
+        ctx.fillStyle = '#e5dacd';
+        rr(ctx, 18, by + 16, 78, 54, 8); ctx.fill();
+        ctx.fillStyle = '#d6c8b6';
+        rr(ctx, 542, by + 70, 82, 56, 8); ctx.fill();
+      }
+
+      // Scrolling sidewalks
+      ctx.fillStyle = PAL.sidewalk;
+      ctx.fillRect(128, 0, 42, BASE_H);
+      ctx.fillRect(470, 0, 42, BASE_H);
+      ctx.strokeStyle = PAL.sidewalkEdge;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let py = (scroll % 32) - 32; py < BASE_H + 32; py += 32) {
+        ctx.moveTo(128, py); ctx.lineTo(170, py);
+        ctx.moveTo(470, py); ctx.lineTo(512, py);
+      }
+      ctx.stroke();
+
+      // Asphalt carriageway
+      ctx.fillStyle = PAL.asphalt;
+      ctx.fillRect(170, 0, 300, BASE_H);
+
+      // Solid edge lines
+      ctx.fillStyle = 'rgba(242,239,233,0.75)';
+      ctx.fillRect(176, 0, 3.5, BASE_H);
+      ctx.fillRect(460.5, 0, 3.5, BASE_H);
+
+      // Scrolling center dashed line
+      ctx.fillStyle = PAL.line;
+      for (let ly = dashScroll - 64; ly < BASE_H + 64; ly += 64) {
+        ctx.fillRect(318, ly, 4.5, 32);
+      }
+
+      // Subtle scrolling trees & streetlights
+      for (let i = -1; i < 4; i++) {
+        const ty = (i * 180 + scroll) % 620 - 110;
+        this.drawTree(ctx, 84, ty, 24);
+        this.drawTree(ctx, 558, (ty + 90) % 620 - 110, 25);
+        this.drawStreetLight(ctx, 144, (ty + 45) % 620 - 110, 'right');
+      }
+
+      // Passing oncoming traffic in left lane
+      const oncY = ((this.phaseTime * (scrollSpeed + 140)) % 560) - 90;
+      this.drawCar(ctx, 244, oncY, Math.PI, '#cfd4da');
+
+      // Subtle yellow guiding dots ahead of the L-car
+      this.drawYellowDots(ctx, [
+        [390, 232], [390, 200], [390, 168], [390, 136], [390, 104]
+      ]);
+
+      // Headlight beam cones
+      ctx.fillStyle = 'rgba(255, 249, 214, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(374, 260);
+      ctx.lineTo(352, 170);
+      ctx.lineTo(428, 170);
+      ctx.lineTo(406, 260);
+      ctx.closePath();
+      ctx.fill();
+
+      // Player's Kia Rio IV "L" cruising smoothly with subtle sway
+      const sway = Math.sin(this.phaseTime * 3.1) * 2.2;
+      const blinkRight = progress > 0.72 && td.to && ['turnRightPedestrian', 'greenArrow', 'stopSign', 'parkingCrossing'].includes(td.to.sceneType);
+      this.drawCar(ctx, 390 + sway, 294, Math.cos(this.phaseTime * 3.1) * 0.015, '#1f78d1', {
+        isExamL: true,
+        blinkRight,
+        braking: progress > 0.85
+      });
+
+      // Clean floating navigation strip near bottom of scene
+      const remainingM = Math.max(0, Math.round(td.distanceMeters * (1 - progress)));
+      const nextLabel = td.to ? `${td.to.district} · ${td.to.shortTitle}` : 'WORD Elbląg';
+      ctx.fillStyle = 'rgba(24, 28, 56, 0.86)';
+      rr(ctx, 140, 344, 360, 40, 20);
+      ctx.fill();
+      ctx.fillStyle = '#dbe3ff';
+      ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`JEDZIESZ DO: ${nextLabel}  ·  ${remainingM} m`, 320, 368);
     }
 
     // 1. Signature WreszcieZdam-style scene: Activity Park rolling ball!

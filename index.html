@@ -96,17 +96,20 @@
           </p>
 
           <div class="hero-actions">
-            <button type="button" class="btn btn-outline" id="btn-start-learn">
-              Zagraj <span aria-hidden="true">→</span>
+            <button type="button" class="btn btn-primary" id="btn-start-full-route">
+              Jedź całą trasę <span aria-hidden="true">→</span>
             </button>
-            <button type="button" class="btn btn-primary" id="btn-start-exam">
+            <button type="button" class="btn btn-outline" id="btn-start-learn">
+              Tryb nauki
+            </button>
+            <button type="button" class="btn-text" id="btn-start-exam">
               Tryb egzaminu · WORD
             </button>
           </div>
 
           <div class="hero-meta">
             <a href="#scenariusze" class="meta-link" id="meta-route-link">
-              10 sytuacji · trasa 3,3 km · Kilińskiego, Malborska i Lotnicza 35 ↓
+              10 sytuacji · trasa 3,3 km · odpowiedzi i przepisy na końcu przy WORD ↓
             </a>
           </div>
 
@@ -161,7 +164,10 @@
           <div class="toolbar-left">
             <h2 class="section-title-sm">Trasa egzaminacyjna Elbląg</h2>
             <div class="segmented-control" role="tablist" aria-label="Tryb gry">
-              <button type="button" role="tab" class="seg-btn is-active" id="mode-learn-btn" aria-selected="true">
+              <button type="button" role="tab" class="seg-btn is-active" id="mode-full-route-btn" aria-selected="true">
+                Cała trasa
+              </button>
+              <button type="button" role="tab" class="seg-btn" id="mode-learn-btn" aria-selected="false">
                 Tryb nauki
               </button>
               <button type="button" role="tab" class="seg-btn" id="mode-exam-btn" aria-selected="false">
@@ -183,6 +189,14 @@
               <span class="stat-label">Punkt</span>
               <strong id="stat-progress-val">1 / 10</strong>
             </div>
+            <div class="stat-pill stat-pill-neutral" id="stat-saved" hidden>
+              <span class="stat-label">Zapisano</span>
+              <strong id="stat-saved-val">0 / 10</strong>
+            </div>
+            <div class="stat-pill stat-pill-neutral" id="stat-distance" hidden>
+              <span class="stat-label">Dystans</span>
+              <strong id="stat-distance-val">0,0 / 3,3 km</strong>
+            </div>
             <div class="stat-pill stat-pill-good" id="stat-score">
               <span class="stat-label">Poprawne</span>
               <strong id="stat-score-val">0</strong>
@@ -193,6 +207,20 @@
             </div>
             <button type="button" class="btn-ghost" id="btn-reset-game">Od nowa</button>
           </div>
+        </div>
+
+        <!-- Continuous Full-Route Progress Bar -->
+        <div class="route-drive-bar" id="route-drive-bar" hidden>
+          <div class="route-drive-head">
+            <span class="route-drive-label" id="route-drive-label">
+              Tryb ciągłej jazdy · Odpowiedzi i przepisy PRD pojawią się po dojechaniu do WORD Elbląg
+            </span>
+            <span class="route-drive-km" id="route-drive-km">0,0 / 3,3 km</span>
+          </div>
+          <div class="route-drive-track">
+            <div class="route-drive-fill" id="route-drive-fill"></div>
+          </div>
+          <div class="route-drive-stops" id="route-drive-stops" aria-label="Postęp przystanków"></div>
         </div>
 
         <div class="game-grid">
@@ -401,11 +429,13 @@
         </div>
       </div>
 
+      <div class="results-categories" id="results-categories"></div>
+
       <div class="results-breakdown" id="results-breakdown"></div>
 
       <div class="results-actions">
         <button type="button" class="btn btn-outline" id="btn-retry-wrong" hidden>Powtórz błędne miejsca</button>
-        <button type="button" class="btn btn-primary" id="btn-play-again">Jedź trasę jeszcze raz →</button>
+        <button type="button" class="btn btn-primary" id="btn-play-again">Jedź całą trasę jeszcze raz →</button>
       </div>
     </div>
   </div>
