@@ -51,6 +51,10 @@
   const SCENARIOS = [
     {
       id: 1,
+      lookRequired: ["left","right"],
+      lookHint: "Przed skrętem/wjazdem na DW 500 i pasami spójrz w lewo i w prawo.",
+      fromWordQuestion: "Dojeżdżasz ul. Kilińskiego do głównej DW 500 (al. Tysiąclecia). Na pasach czeka pieszy, a z przeciwka skręca auto. Kogo przepuszczasz?",
+      fromWordContext: "Koniec trasy od WORD Elbląg! Znak D-6 przy przejściu — upewnij się po obu stronach przed ruszeniem.",
       shortRoute: false,
       district: 'DW 500',
       street: 'al. Tysiąclecia / ul. Kilińskiego',
@@ -77,6 +81,8 @@
     },
     {
       id: 2,
+      lookRequired: ["right","left"],
+      lookHint: "Przy Activity Park i zaparkowanych autach sprawdź prawy chodnik i lewy pas.",
       shortRoute: false,
       district: 'Osiek',
       street: 'ul. Kilińskiego, Activity Park',
@@ -103,6 +109,8 @@
     },
     {
       id: 3,
+      lookRequired: ["right","left"],
+      lookHint: "Skrzyżowanie równorzędne — najpierw koniecznie spójrz w prawo, potem w lewo!",
       shortRoute: false,
       district: 'Osiek',
       street: 'ul. Czerniakowska',
@@ -129,6 +137,8 @@
     },
     {
       id: 4,
+      lookRequired: ["left","right"],
+      lookHint: "Przed wpuszczeniem autobusu ZKM zerknij w lewo (lustro/pas) i w prawo (zatoka).",
       shortRoute: false,
       district: 'Osiek',
       street: 'ul. Zagonowa',
@@ -155,6 +165,8 @@
     },
     {
       id: 5,
+      lookRequired: ["left","right"],
+      lookHint: "Przed przejazdem kolejowym sprawdź tory po lewej i po prawej oraz sygnalizator.",
       shortRoute: false,
       district: 'Zatorze',
       street: 'Przejazd kolejowy (rejon torów)',
@@ -181,6 +193,8 @@
     },
     {
       id: 6,
+      lookRequired: ["left","right"],
+      lookHint: "Na znaku B-20 STOP zatrzymaj koła i dokładnie rozejrzyj się w lewo i w prawo.",
       shortRoute: false,
       district: 'Zatorze',
       street: 'ul. Malborska / Mielczarskiego',
@@ -207,6 +221,8 @@
     },
     {
       id: 7,
+      lookRequired: ["left"],
+      lookHint: "Sprawdź w lewo (przeciwległy pas i linia P-4) zanim ocenisz możliwość wyprzedzenia.",
       shortRoute: true,
       district: 'Zatorze',
       street: 'ul. Mielczarskiego · Osiedle Forma',
@@ -233,6 +249,8 @@
     },
     {
       id: 8,
+      lookRequired: ["right","left"],
+      lookHint: "Szukając miejsca do zatrzymania sprawdź przejście z prawej i ruch z lewej.",
       shortRoute: true,
       district: 'Zatorze',
       street: 'ul. Fredry (boczna odnoga)',
@@ -259,6 +277,8 @@
     },
     {
       id: 9,
+      lookRequired: ["left","right"],
+      lookHint: "Na zielonej strzałce S-2 obowiązkowo sprawdź ruch z lewej i pieszych z prawej!",
       shortRoute: true,
       district: 'Zatorze',
       street: 'ul. Lotnicza 35 (przyst. Fredry)',
@@ -285,6 +305,10 @@
     },
     {
       id: 10,
+      lookRequired: ["left","right"],
+      lookHint: "Wyjeżdżając spod WORD Elbląg sprawdź pieszych i wyjazd z posesji po obu stronach.",
+      fromWordQuestion: "Startujesz egzamin spod WORD Elbląg (ul. Skrzydlata 1). Z posesji po lewej wyjeżdża auto, a przed przejściem czeka pieszy. Kto ma pierwszeństwo?",
+      fromWordContext: "Znak D-52 „Strefa ruchu” przy wyjeździe z ośrodka WORD Elbląg. Spójrz w lewo i w prawo!",
       shortRoute: true,
       district: 'WORD',
       street: 'ul. Skrzydlata 1 · Wjazd WORD Elbląg',

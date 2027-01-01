@@ -377,12 +377,24 @@
       g.appendChild(this.carEl);
     }
 
-    setDrivenTrailToRouteIdx(routeIdx, extraPoint) {
-      if (!this.drivenTrailEl) return;
+    getTrailSlice(routeIdx, originIdx, extraPoint) {
       const pts = this.data.ROUTE_POLYLINE;
-      const clamped = Math.max(0, Math.min(pts.length - 1, routeIdx));
-      const slice = pts.slice(0, clamped + 1);
+      const last = pts.length - 1;
+      const start = Math.max(0, Math.min(last, originIdx !== undefined ? originIdx : 0));
+      const end = Math.max(0, Math.min(last, routeIdx));
+      const slice = [];
+      if (start <= end) {
+        for (let i = start; i <= end; i++) slice.push(pts[i]);
+      } else {
+        for (let i = start; i >= end; i--) slice.push(pts[i]);
+      }
       if (extraPoint) slice.push(extraPoint);
+      return slice;
+    }
+
+    setDrivenTrailToRouteIdx(routeIdx, extraPoint, originIdx) {
+      if (!this.drivenTrailEl) return;
+      const slice = this.getTrailSlice(routeIdx, originIdx, extraPoint);
       if (slice.length < 2) {
         this.drivenTrailEl.setAttribute('d', '');
         return;
@@ -395,6 +407,7 @@
       const o = opts || {};
       const hideResults = Boolean(o.hideResults);
       const skipCarMove = Boolean(o.skipCarMove);
+      const originIdx = o.originRouteIdx !== undefined ? o.originRouteIdx : 0;
 
       this.data.SCENARIOS.forEach((sc) => {
         const node = this.stopNodes[sc.id];
@@ -457,10 +470,11 @@
 
       const targetSc = this.data.SCENARIOS.find((s) => s.id === activeId);
       if (targetSc && !skipCarMove) {
-        this.setDrivenTrailToRouteIdx(targetSc.mapPos.routeIdx || 0);
+        const tIdx = targetSc.mapPos.routeIdx || 0;
+        this.setDrivenTrailToRouteIdx(tIdx, null, originIdx);
         this.animateCarTo(targetSc.mapPos);
         if (this.osmMap && this.osmCarMarker) {
-          const slice = this.data.ROUTE_POLYLINE.slice(0, (targetSc.mapPos.routeIdx || 0) + 1).map((p) => [p.lat, p.lng]);
+          const slice = this.getTrailSlice(tIdx, originIdx).map((p) => [p.lat, p.lng]);
           this.osmDrivenLine?.setLatLngs(slice.length > 1 ? slice : []);
           this.osmCarMarker.setLatLng([targetSc.mapPos.lat, targetSc.mapPos.lng]);
           this.osmMap.panTo([targetSc.mapPos.lat, targetSc.mapPos.lng], { animate: true });
@@ -471,11 +485,12 @@
     /**
      * Smoothly drive the Kia Rio IV marker segment-by-segment along ROUTE_POLYLINE
      */
-    driveCarAlongRoute(fromIdx, toIdx, durationMs, onDone) {
+    driveCarAlongRoute(fromIdx, toIdx, durationMs, onDone, originIdx) {
       if (this.animFrame) cancelAnimationFrame(this.animFrame);
       const pts = this.data.ROUTE_POLYLINE;
       const startI = Math.max(0, Math.min(pts.length - 1, fromIdx));
       const endI = Math.max(0, Math.min(pts.length - 1, toIdx));
+      const origI = originIdx !== undefined ? originIdx : (startI > endI ? pts.length - 1 : 0);
 
       const path = [];
       if (startI <= endI) {
@@ -485,7 +500,7 @@
       }
 
       if (path.length < 2) {
-        this.setDrivenTrailToRouteIdx(endI);
+        this.setDrivenTrailToRouteIdx(endI, null, origI);
         if (onDone) onDone();
         return;
       }
@@ -531,13 +546,12 @@
         this.carEl.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
         carRot.setAttribute('transform', `rotate(${angleDeg.toFixed(1)})`);
 
-        if (startI <= endI) {
-          this.setDrivenTrailToRouteIdx(startI + segIdx, { x: cx, y: cy });
-          if (this.osmDrivenLine) {
-            const slice = pts.slice(0, startI + segIdx + 1).map((pt) => [pt.lat, pt.lng]);
-            slice.push([clat, clng]);
-            this.osmDrivenLine.setLatLngs(slice);
-          }
+        const curRouteIdx = startI <= endI ? startI + segIdx : startI - segIdx;
+        this.setDrivenTrailToRouteIdx(curRouteIdx, { x: cx, y: cy }, origI);
+        if (this.osmDrivenLine) {
+          const slice = this.getTrailSlice(curRouteIdx, origI).map((pt) => [pt.lat, pt.lng]);
+          slice.push([clat, clng]);
+          this.osmDrivenLine.setLatLngs(slice);
         }
 
         if (this.osmMap && this.osmCarMarker) {
@@ -547,9 +561,9 @@
         if (t < 1) {
           this.animFrame = requestAnimationFrame(step);
         } else {
-          this.setDrivenTrailToRouteIdx(endI);
+          this.setDrivenTrailToRouteIdx(endI, null, origI);
           if (this.osmDrivenLine) {
-            const slice = pts.slice(0, endI + 1).map((pt) => [pt.lat, pt.lng]);
+            const slice = this.getTrailSlice(endI, origI).map((pt) => [pt.lat, pt.lng]);
             this.osmDrivenLine.setLatLngs(slice.length > 1 ? slice : []);
           }
           if (this.osmMap) {

@@ -1,45 +1,41 @@
 # ZdamTo · Elbląg
 
-Interaktywna gra symulacyjna do ćwiczenia trasy na prawo jazdy kategorii B w **Elblągu**, wzorowana na modelu decyzyjnym typu *auto jedzie samo — Ty podejmujesz decyzje*.
+Interaktywna gra symulacyjna do ćwiczenia trasy na prawo jazdy kategorii B w **Elblągu** (WORD Elbląg, pojazd egzaminacyjny: **Kia Rio IV**).
 
-## Trasa w grze (na podstawie przesłanej mapy Google)
+## Trasa w grze (na podstawie prawdziwej mapy Elbląga)
 
-Pętla o długości **3,3 km** prowadzi przez:
-1. **DW 500 (al. Tysiąclecia) / ul. Jana Kilińskiego** — skręt w prawo z ustąpieniem pieszemu
-2. **Osiek · Activity Park** — piłka wytaczająca się spomiędzy zaparkowanych aut
-3. **Osiek · ul. Czerniakowska** — skrzyżowanie równorzędne (reguła prawej ręki)
-4. **Osiek · ul. Zagonowa** — autobus ZKM Elbląg linii 13 wyjeżdżający z przystanku
-5. **Zatorze · przejazd kolejowy** — podnoszące się rogatki przy migającym czerwonym świetle
-6. **Zatorze · ul. Malborska / Mielczarskiego** — znak `B-20 STOP` i linia `P-12`
-7. **Zatorze · ul. Romualda Mielczarskiego (SP nr 14 / INPRO Osiedle Forma)** — rowerzysta i linia podwójna ciągła `P-4`
-8. **Zatorze · ul. Fredry** — legalne zatrzymanie min. 10 m od przejścia i skrzyżowania
-9. **ul. Lotnicza 35 (przystanek Lotnicza – Fredry)** — zielona strzałka warunkowa `S-2`
-10. **ul. Skrzydlata 1 · WORD Elbląg** — znak `D-52` „Strefa ruchu” i włączanie się z posesji
+Pętla o długości **3,3 km** domyślnie startuje **od WORD Elbląg** (`ul. Skrzydlata 1`) i prowadzi w kierunku `DW 500` (z przełącznikiem **Od WORD | Do WORD**):
 
-Pojazd egzaminacyjny użyty w symulacji odpowiada pojazdom WORD Elbląg (kat. B): **Kia Rio IV**.
+1. **ul. Skrzydlata 1 · WORD Elbląg** — wyjazd ze strefy ruchu (`D-52`) i przejście (`D-6`)
+2. **ul. Lotnicza 35 (przystanek Lotnicza – Fredry)** — zielona strzałka warunkowa (`S-2`)
+3. **Zatorze · ul. Fredry** — zatrzymanie min. 10 m od przejścia i skrzyżowania (`D-6`)
+4. **Zatorze · ul. Romualda Mielczarskiego (SP nr 14 / INPRO Forma)** — rowerzysta i linia podwójna ciągła `P-4` (`B-33`)
+5. **Zatorze · ul. Malborska / Mielczarskiego** — znak `B-20 STOP` i linia `P-12`
+6. **Zatorze · przejazd kolejowy** — podnoszące się rogatki przy migającym czerwonym świetle (`A-9`, `G-3`)
+7. **Osiek · ul. Zagonowa** — autobus ZKM Elbląg linii 13 wyjeżdżający z przystanku (`D-15`)
+8. **Osiek · ul. Czerniakowska** — skrzyżowanie równorzędne (`A-5`, reguła prawej ręki)
+9. **Osiek · Activity Park** — piłka wytaczająca się spomiędzy zaparkowanych aut (`A-17`)
+10. **DW 500 (al. Tysiąclecia) / ul. Jana Kilińskiego** — wjazd na główną / skręt z ustąpieniem pieszemu (`D-1`, `D-6`)
 
-## Funkcje
+## Najważniejsze funkcje
 
-- **10 animowanych scen drogowych** na płótnie HTML5 Canvas (2.5D top-down) z polskim oznakowaniem pionowym i poziomym (`D-1`, `A-17`, `A-5`, `D-15`, `A-9`, `G-3`, `B-20`, `B-33`, `D-6`, `S-2`, `D-52`).
-- **Interaktywna mapa Elbląga**:
-  - tryb **Schemat** (wierne odwzorowanie układu ulic, rzeki Elbląg, torów PKP, tarcz DW 500/503/504 i punktów z przesłanego zrzutu ekranu Google Maps — działa 100% offline i bez klucza API),
-  - przełącznik **Mapa OSM** (Leaflet + kafelki CartoDB Voyager z automatycznym fallbackiem offline),
-  - przycisk **Otwórz w Google Maps** prowadzący bezpośrednio do nawigacji po prawdziwych punktach trasy w Elblągu.
-- **Dwa tryby gry**: *Tryb nauki* (wyjaśnienia PRD bez presji czasu) oraz *Tryb egzaminu* (zegar 15 s i zasady błędów krytycznych WORD).
-- **Warianty trasy**: pełna pętla (10 sytuacji) oraz szybki odcinek *Lotnicza 35 → WORD* (4 sytuacje).
-- **Opcjonalne efekty dźwiękowe** (Web Audio API, domyślnie wyciszone).
-- **Arkusz przebiegu trasy** na końcu przejazdu z zapisem najlepszego wyniku w `localStorage`.
+- **Widok 3D z kabiny kierowcy** (`js/view-3d.js`) z perspektywicznymi, wyraźnymi znakami drogowymi na słupkach (`D-52`, `S-2`, `B-20`, `A-9`, `G-3`, `A-17`, `A-5`, `D-15`, `B-33`, `D-6`, `D-1`), maską i kierownicą Kia Rio IV.
+- **Obowiązkowe rozglądanie się (obserwacja głowy)** przed pasami, skrzyżowaniami, przejazdem kolejowym i znakiem STOP: przyciski *Lewo / Prawo*, klawisze **`Q` / `E`** (lub strzałki) albo przeciągnięcie szyby myszką / palcem. Wynik **Obserwacja (głowa)** trafia do końcowego arkusza WORD.
+- **Osobne okno egzaminu 3D** (*Otwórz egzamin 3D →* / *Okno 3D ↗*) z szerokim widokiem z kabiny, pływającą mini-mapą trasy z żywym śladem od WORD i dolnym panelem decyzji.
+- **Tryby widoku drogi**: przełącznik **`3D | Satelita | 2.5D`**.
+- **Prawdziwe zdjęcia satelitarne** (Esri World Imagery, bez klucza API i znaków wodnych) z polskimi etykietami ulic, plus zakładki **OSM** (OpenStreetMap) i **Schemat** (offline SVG).
+- **Tryby gry**: *Cała trasa* (ciągły przejazd i zbiorczy arkusz PRD na końcu), *Tryb nauki* i *Tryb egzaminu* (zegar 15 s i błędy krytyczne).
+- **Warianty trasy**: pełna pętla (10 przystanków) lub skrót (4 przystanki).
+- **Dźwięki opcjonalne** (Web Audio API, domyślnie wyciszone) i zapis rekordu w `localStorage`.
 
 ## Uruchomienie lokalnie
 
-Projekt nie wymaga bundlera ani instalacji pakietów. Wystarczy otworzyć `index.html` albo uruchomić prosty serwer HTTP:
+Projekt nie wymaga bundlera ani instalacji pakietów. Wystarczy otworzyć `index.html` albo uruchomić lokalny serwer:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-i przejść pod adres wyświetlony przez serwer.
+## Live Demo
 
-## Oficjalne Google Maps JavaScript API
-
-Domyślnie mapa działa bez płatnego klucza API Google Maps (własna mapa wektorowa w stylu Google Maps + opcjonalny podgląd OpenStreetMap + bezpośredni link do trasy w Google Maps).
+Wersja online działa na GitHub Pages: **https://arturkk000-ctrl.github.io/zdam-to/**

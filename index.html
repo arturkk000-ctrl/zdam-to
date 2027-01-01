@@ -96,20 +96,20 @@
           </p>
 
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" id="btn-start-full-route">
-              Jedź całą trasę <span aria-hidden="true">→</span>
+            <button type="button" class="btn btn-primary" id="btn-open-exam-window">
+              Otwórz egzamin 3D <span aria-hidden="true">→</span>
             </button>
-            <button type="button" class="btn btn-outline" id="btn-start-learn">
+            <button type="button" class="btn btn-outline" id="btn-start-full-route">
+              Cała trasa na mapie
+            </button>
+            <button type="button" class="btn-text" id="btn-start-learn">
               Tryb nauki
-            </button>
-            <button type="button" class="btn-text" id="btn-start-exam">
-              Tryb egzaminu · WORD
             </button>
           </div>
 
           <div class="hero-meta">
             <a href="#scenariusze" class="meta-link" id="meta-route-link">
-              10 sytuacji · trasa 3,3 km · odpowiedzi i przepisy na końcu przy WORD ↓
+              Start z WORD Elbląg (ul. Skrzydlata 1) · znaki 3D · rozglądanie się przy pasach ↓
             </a>
           </div>
 
@@ -174,14 +174,25 @@
                 Tryb egzaminu
               </button>
             </div>
+            <div class="segmented-control" role="tablist" aria-label="Kierunek trasy">
+              <button type="button" role="tab" class="seg-btn is-active" id="dir-from-word-btn" aria-selected="true">
+                Od WORD
+              </button>
+              <button type="button" role="tab" class="seg-btn" id="dir-to-word-btn" aria-selected="false">
+                Do WORD
+              </button>
+            </div>
             <div class="segmented-control" role="tablist" aria-label="Wariant trasy">
               <button type="button" role="tab" class="seg-btn is-active" id="route-full-btn" aria-selected="true">
                 Pełna (10)
               </button>
               <button type="button" role="tab" class="seg-btn" id="route-short-btn" aria-selected="false">
-                Lotnicza → WORD (4)
+                Skrót (4)
               </button>
             </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-toolbar-exam-window">
+              Okno 3D ↗
+            </button>
           </div>
 
           <div class="toolbar-stats">
@@ -213,7 +224,7 @@
         <div class="route-drive-bar" id="route-drive-bar" hidden>
           <div class="route-drive-head">
             <span class="route-drive-label" id="route-drive-label">
-              Tryb ciągłej jazdy · Odpowiedzi i przepisy PRD pojawią się po dojechaniu do WORD Elbląg
+              Tryb ciągłej jazdy od WORD Elbląg · Odpowiedzi i przepisy PRD pojawią się po ukończeniu trasy
             </span>
             <span class="route-drive-km" id="route-drive-km">0,0 / 3,3 km</span>
           </div>
@@ -228,30 +239,34 @@
           <div class="game-main-col">
             <div class="sim-card game-sim-card" id="game-card">
               <div class="scene-stage scene-stage-game">
-                <canvas id="game-canvas" aria-label="Interaktywna symulacja drogi na trasie w Elblągu"></canvas>
+                <canvas id="game-canvas" aria-label="Interaktywna symulacja drogi 2.5D na trasie w Elblągu"></canvas>
 
-                <!-- Live Real Satellite Aerial View (Esri World Imagery + Street Labels) -->
+                <!-- 3D First-Person Cockpit View with standing road signs -->
+                <canvas id="game-3d-canvas" class="stage-3d-canvas" aria-label="Widok 3D z kabiny kierowcy ze znakami drogowymi i rozglądaniem się" hidden></canvas>
+
+                <!-- Live Real Satellite Aerial View (Esri World Imagery) -->
                 <div class="sat-stage-layer" id="sat-stage-layer" hidden>
                   <div id="sat-stage-map"></div>
                   <div class="map-osm-fallback" id="sat-stage-fallback" hidden>
                     <p>Zdjęcia satelitarne są chwilowo niedostępne (tryb offline lub blokada sieci).</p>
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-sat-to-2d">Przełącz na symulację 2.5D</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-sat-to-2d">Przełącz na widok 3D</button>
                   </div>
                 </div>
 
                 <div class="scene-hud-top">
                   <div class="scene-location-pill">
-                    <span class="loc-district" id="game-loc-district">DW 500</span>
-                    <span class="loc-street" id="game-loc-street">al. Tysiąclecia / Kilińskiego</span>
+                    <span class="loc-district" id="game-loc-district">WORD</span>
+                    <span class="loc-street" id="game-loc-street">ul. Skrzydlata 1 · WORD Elbląg</span>
                   </div>
 
                   <div class="scene-hud-right">
                     <div class="stage-view-toggle" role="tablist" aria-label="Widok drogi">
-                      <button type="button" role="tab" class="stage-view-btn is-active" id="stage-sat-btn" aria-selected="true">Satelita</button>
+                      <button type="button" role="tab" class="stage-view-btn is-active" id="stage-3d-btn" aria-selected="true">3D</button>
+                      <button type="button" role="tab" class="stage-view-btn" id="stage-sat-btn" aria-selected="false">Satelita</button>
                       <button type="button" role="tab" class="stage-view-btn" id="stage-2d-btn" aria-selected="false">2.5D</button>
                     </div>
                     <div class="speed-pill" id="game-speed-pill">
-                      <span id="game-speed-val">32</span>
+                      <span id="game-speed-val">22</span>
                       <small>km/h</small>
                     </div>
                     <button type="button" class="hud-icon-btn" id="game-replay-btn" title="Powtórz animację" aria-label="Powtórz animację">↺</button>
@@ -262,6 +277,19 @@
                 <div class="scene-sign-slot" id="game-sign-slot" aria-label="Znak drogowy w sytuacji"></div>
 
                 <div class="scene-phase-banner" id="game-phase-banner" hidden></div>
+              </div>
+
+              <!-- Mandatory Look-Around Bar (Rozglądanie się przy pasach / skrzyżowaniach) -->
+              <div class="look-bar" id="game-look-bar">
+                <div class="look-bar-label">
+                  <span class="look-icon" aria-hidden="true">👀</span>
+                  <span id="game-look-text">Rozejrzyj się przed decyzją:</span>
+                </div>
+                <div class="look-bar-btns">
+                  <button type="button" class="look-btn" id="game-look-left-btn">◀ Lewo <kbd>Q</kbd></button>
+                  <button type="button" class="look-btn look-btn-center" id="game-look-center-btn" title="Patrz prosto">Prosto</button>
+                  <button type="button" class="look-btn" id="game-look-right-btn">Prawo <kbd>E</kbd> ▶</button>
+                </div>
               </div>
 
               <!-- Optional Exam Mode Timer -->
@@ -290,7 +318,7 @@
 
                 <div class="card-footer-row game-footer-row">
                   <div class="keyboard-hint" style="white-space: nowrap;">
-                    <kbd>1–3</kbd> wybór · <kbd>Enter</kbd> dalej · <kbd>R</kbd> powtórz
+                    <kbd>Q</kbd>/<kbd>E</kbd> rozejrzyj się · <kbd>1–3</kbd> wybór · <kbd>Enter</kbd> dalej
                   </div>
                   <div class="game-footer-actions">
                     <button type="button" class="btn-text" id="game-prev-btn">← Poprzednia</button>
@@ -418,6 +446,48 @@
     </section>
   </main>
 
+  <!-- Dedicated Full-Screen 3D Exam Window Modal (Start from WORD Elbląg) -->
+  <div class="exam-window-backdrop" id="exam-window-modal" hidden role="dialog" aria-modal="true" aria-labelledby="exam-win-title">
+    <div class="exam-window">
+      <div class="exam-win-header">
+        <div class="exam-win-brand">
+          <span class="exam-win-badge">WORD ELBLĄG · 3D</span>
+          <div>
+            <strong id="exam-win-title">Start: ul. Skrzydlata 1 → DW 500</strong>
+            <span id="exam-win-sub">Trasa 3,3 km · Przeciągnij obraz lub użyj Q / E, aby się rozejrzeć</span>
+          </div>
+        </div>
+        <div class="exam-win-top-right">
+          <span class="exam-win-progress" id="exam-win-progress">1 / 10</span>
+          <span class="exam-win-speed"><strong id="exam-win-speed-val">22</strong> km/h</span>
+          <button type="button" class="exam-win-close" id="exam-win-close" aria-label="Zamknij okno egzaminu">✕</button>
+        </div>
+      </div>
+
+      <div class="exam-win-viewport">
+        <canvas id="exam-3d-canvas" aria-label="Pełnoekranowy widok 3D z kabiny podczas egzaminu od WORD Elbląg"></canvas>
+        <div class="exam-win-sign-slot" id="exam-win-signs"></div>
+        <div class="exam-win-pip" id="exam-win-pip" aria-label="Mini-mapa postępu">
+          <svg id="exam-win-minimap" viewBox="0 0 760 540"></svg>
+        </div>
+        <button type="button" class="exam-look-overlay exam-look-left" id="exam-look-left-btn">◀ Lewo <kbd>Q</kbd></button>
+        <button type="button" class="exam-look-overlay exam-look-right" id="exam-look-right-btn">Prawo <kbd>E</kbd> ▶</button>
+        <div class="exam-win-banner" id="exam-win-banner" hidden></div>
+      </div>
+
+      <div class="exam-win-dock">
+        <div class="exam-win-dock-head">
+          <span class="question-kicker" id="exam-win-kicker">PRZYSTANEK 1 Z 10 · WORD</span>
+          <div class="exam-win-look-chips" id="exam-win-look-chips"></div>
+          <span class="category-chip" id="exam-win-cat">Strefa ruchu</span>
+        </div>
+        <h3 class="exam-win-question" id="exam-win-question">Ładowanie…</h3>
+        <div class="exam-win-options" id="exam-win-options"></div>
+        <div class="exam-win-feedback" id="exam-win-feedback" hidden></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Results Modal (Arkusz Egzaminacyjny WORD Elbląg) -->
   <div class="modal-backdrop" id="results-modal" hidden role="dialog" aria-modal="true" aria-labelledby="results-title">
     <div class="results-card">
@@ -426,7 +496,7 @@
       <h2 class="results-title" id="results-title">Arkusz przebiegu trasy — Elbląg</h2>
       <p class="results-summary" id="results-summary"></p>
 
-      <div class="results-stats-row">
+      <div class="results-stats-row results-stats-5">
         <div class="res-stat">
           <span class="res-label">Wynik</span>
           <strong id="res-score">9 / 10</strong>
@@ -438,6 +508,10 @@
         <div class="res-stat">
           <span class="res-label">Błędy krytyczne</span>
           <strong id="res-critical">0</strong>
+        </div>
+        <div class="res-stat">
+          <span class="res-label">Obserwacja (głowa)</span>
+          <strong id="res-look">8 / 10</strong>
         </div>
         <div class="res-stat">
           <span class="res-label">Rekord</span>
@@ -473,6 +547,7 @@
   <script src="js/satellite-stage.js"></script>
   <script src="js/map-renderer.js"></script>
   <script src="js/scene-engine.js"></script>
+  <script src="js/view-3d.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

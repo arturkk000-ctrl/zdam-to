@@ -235,6 +235,21 @@
         });
     }
 
+    getTrailSlice(routeIdx, originIdx, extraLatLng) {
+      const pts = this.data.ROUTE_POLYLINE;
+      const last = pts.length - 1;
+      const start = Math.max(0, Math.min(last, originIdx !== undefined ? originIdx : 0));
+      const end = Math.max(0, Math.min(last, routeIdx));
+      const slice = [];
+      if (start <= end) {
+        for (let i = start; i <= end; i++) slice.push([pts[i].lat, pts[i].lng]);
+      } else {
+        for (let i = start; i >= end; i--) slice.push([pts[i].lat, pts[i].lng]);
+      }
+      if (extraLatLng) slice.push(extraLatLng);
+      return slice;
+    }
+
     focusScenario(sc, opts) {
       this.pendingScenario = sc;
       this.pendingOpts = opts || {};
@@ -248,10 +263,14 @@
         this.animFrame = null;
       }
 
+      const o = opts || {};
+      const originIdx = o.originRouteIdx !== undefined ? o.originRouteIdx : 0;
       const pts = this.data.ROUTE_POLYLINE;
       const idx = Math.max(0, Math.min(pts.length - 1, sc.mapPos.routeIdx || 0));
       const p = pts[idx];
-      const pNext = pts[Math.min(pts.length - 1, idx + 1)] || pts[Math.max(0, idx - 1)];
+      const stepDir = originIdx > idx ? -1 : 1;
+      const neighborIdx = Math.max(0, Math.min(pts.length - 1, idx + stepDir));
+      const pNext = neighborIdx !== idx ? pts[neighborIdx] : pts[Math.max(0, idx - stepDir)];
       if (pNext && (pNext.lat !== p.lat || pNext.lng !== p.lng)) {
         const dx = (pNext.lng - p.lng) * Math.cos((p.lat * Math.PI) / 180);
         const dy = -(pNext.lat - p.lat);
@@ -261,7 +280,7 @@
       this.carMarker.setLatLng([p.lat, p.lng]);
       this.carMarker.setIcon(makeCarDivIcon(this.currentAngle));
 
-      const slice = pts.slice(0, idx + 1).map((pt) => [pt.lat, pt.lng]);
+      const slice = this.getTrailSlice(idx, originIdx);
       this.drivenLine.setLatLngs(slice.length > 1 ? slice : []);
 
       this.outcomeRing.setStyle({ opacity: 0, fillOpacity: 0 });
@@ -297,7 +316,7 @@
       });
     }
 
-    driveAlongRoute(fromIdx, toIdx, durationMs, onDone) {
+    driveAlongRoute(fromIdx, toIdx, durationMs, onDone, originIdx) {
       if (!this.map) {
         if (onDone) onDone();
         return;
@@ -307,6 +326,7 @@
       const pts = this.data.ROUTE_POLYLINE;
       const sI = Math.max(0, Math.min(pts.length - 1, fromIdx));
       const eI = Math.max(0, Math.min(pts.length - 1, toIdx));
+      const origI = originIdx !== undefined ? originIdx : (sI > eI ? pts.length - 1 : 0);
       const path = [];
       if (sI <= eI) {
         for (let i = sI; i <= eI; i++) path.push(pts[i]);
@@ -359,15 +379,14 @@
         this.carMarker.setIcon(makeCarDivIcon(ang));
         this.map.setView([lat, lng], 18, { animate: false });
 
-        if (sI <= eI) {
-          const trail = pts.slice(0, sI + segIdx + 1).map((pt) => [pt.lat, pt.lng]);
-          trail.push([lat, lng]);
-          this.drivenLine.setLatLngs(trail);
-        }
+        const curRouteIdx = sI <= eI ? sI + segIdx : sI - segIdx;
+        const trail = this.getTrailSlice(curRouteIdx, origI, [lat, lng]);
+        this.drivenLine.setLatLngs(trail);
 
         if (t < 1) {
           this.animFrame = requestAnimationFrame(step);
         } else {
+          this.drivenLine.setLatLngs(this.getTrailSlice(eI, origI));
           this.animFrame = null;
           this.onSpeedChange(0);
           if (onDone) onDone();
