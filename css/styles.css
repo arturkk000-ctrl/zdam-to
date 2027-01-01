@@ -1779,3 +1779,172 @@ kbd {
   font-size: 0.76rem;
 }
 
+/* ---------- Real Satellite Aerial Driving Stage ---------- */
+.sat-stage-layer,
+#sat-stage-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #232c22;
+  z-index: 2;
+}
+
+.scene-stage .scene-hud-top,
+.scene-stage .scene-sign-slot,
+.scene-stage .scene-phase-banner {
+  z-index: 450;
+}
+
+.stage-view-toggle {
+  display: inline-flex;
+  background: rgba(30, 28, 26, 0.78);
+  backdrop-filter: blur(6px);
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+}
+
+.stage-view-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.stage-view-btn.is-active {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.sat-car-divicon {
+  background: transparent;
+  border: none;
+}
+
+.sat-car-wrap {
+  position: relative;
+  width: 34px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+.sat-car-glow {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 26px;
+  background: radial-gradient(ellipse at bottom, rgba(255, 248, 190, 0.55), transparent 75%);
+  pointer-events: none;
+}
+
+.sat-stop-pin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid #2336c7;
+  color: #1e1c1a;
+  font-family: var(--font);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.sat-stop-sm {
+  width: 21px;
+  height: 21px;
+  font-size: 9.5px;
+}
+
+.sat-stop-pin.is-active {
+  background: #c8561d;
+  border-color: #fff;
+  color: #fff;
+  transform: scale(1.16);
+}
+
+.sat-stop-pin.is-saved {
+  background: #4f5b9e;
+  border-color: #fff;
+  color: #fff;
+}
+
+.sat-stop-pin.is-correct {
+  background: #2d6a3e;
+  border-color: #fff;
+  color: #fff;
+}
+
+.sat-stop-pin.is-wrong {
+  background: #b83227;
+  border-color: #fff;
+  color: #fff;
+}
+
+.sat-word-badge {
+  background: #d93025;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  white-space: nowrap;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.sat-street-label-wrap {
+  background: transparent;
+  border: none;
+}
+
+.sat-street-label {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  background: rgba(20, 22, 24, 0.72);
+  color: #f8f9fa;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.scene-stage,
+.map-viewport {
+  isolation: isolate;
+}
+
+.site-header {
+  z-index: 1100;
+}
+
+.modal-backdrop {
+  z-index: 1400;
+}
+
+
+

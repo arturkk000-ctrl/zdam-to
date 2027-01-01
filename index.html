@@ -230,6 +230,15 @@
               <div class="scene-stage scene-stage-game">
                 <canvas id="game-canvas" aria-label="Interaktywna symulacja drogi na trasie w Elblągu"></canvas>
 
+                <!-- Live Real Satellite Aerial View (Esri World Imagery + Street Labels) -->
+                <div class="sat-stage-layer" id="sat-stage-layer" hidden>
+                  <div id="sat-stage-map"></div>
+                  <div class="map-osm-fallback" id="sat-stage-fallback" hidden>
+                    <p>Zdjęcia satelitarne są chwilowo niedostępne (tryb offline lub blokada sieci).</p>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-sat-to-2d">Przełącz na symulację 2.5D</button>
+                  </div>
+                </div>
+
                 <div class="scene-hud-top">
                   <div class="scene-location-pill">
                     <span class="loc-district" id="game-loc-district">DW 500</span>
@@ -237,6 +246,10 @@
                   </div>
 
                   <div class="scene-hud-right">
+                    <div class="stage-view-toggle" role="tablist" aria-label="Widok drogi">
+                      <button type="button" role="tab" class="stage-view-btn is-active" id="stage-sat-btn" aria-selected="true">Satelita</button>
+                      <button type="button" role="tab" class="stage-view-btn" id="stage-2d-btn" aria-selected="false">2.5D</button>
+                    </div>
                     <div class="speed-pill" id="game-speed-pill">
                       <span id="game-speed-val">32</span>
                       <small>km/h</small>
@@ -276,8 +289,8 @@
                 <div class="feedback-box" id="game-feedback" hidden></div>
 
                 <div class="card-footer-row game-footer-row">
-                  <div class="keyboard-hint">
-                    Skróty: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> wybór · <kbd>Enter</kbd> dalej · <kbd>R</kbd> powtórz
+                  <div class="keyboard-hint" style="white-space: nowrap;">
+                    <kbd>1–3</kbd> wybór · <kbd>Enter</kbd> dalej · <kbd>R</kbd> powtórz
                   </div>
                   <div class="game-footer-actions">
                     <button type="button" class="btn-text" id="game-prev-btn">← Poprzednia</button>
@@ -290,7 +303,7 @@
             </div>
           </div>
 
-          <!-- Right: Interactive Google-Maps-Styled Elbląg Map -->
+          <!-- Right: Interactive Real Satellite / OSM / Vector Map -->
           <aside class="game-map-col" aria-label="Mapa trasy w Elblągu">
             <div class="map-card">
               <div class="map-card-header">
@@ -299,26 +312,29 @@
                   <div class="map-sub">przez: Malborska i Jana Kilińskiego · <strong>3,3 km</strong></div>
                 </div>
                 <div class="segmented-control seg-compact" role="tablist" aria-label="Styl mapy">
-                  <button type="button" role="tab" class="seg-btn is-active" id="map-vector-btn" aria-selected="true">
-                    Schemat
+                  <button type="button" role="tab" class="seg-btn is-active" id="map-sat-btn" aria-selected="true">
+                    Satelita
                   </button>
                   <button type="button" role="tab" class="seg-btn" id="map-osm-btn" aria-selected="false">
-                    Mapa OSM
+                    OSM
+                  </button>
+                  <button type="button" role="tab" class="seg-btn" id="map-vector-btn" aria-selected="false">
+                    Schemat
                   </button>
                 </div>
               </div>
 
               <div class="map-viewport" id="map-viewport">
-                <!-- Vector Google-Maps-styled Elbląg map -->
-                <div class="map-vector-layer" id="map-vector-layer">
+                <!-- Vector Google-Maps-styled Elbląg map (offline backup) -->
+                <div class="map-vector-layer" id="map-vector-layer" hidden>
                   <svg id="elblag-map-svg" viewBox="0 0 760 540" role="img" aria-label="Interaktywna mapa trasy egzaminacyjnej w Elblągu od al. Tysiąclecia przez ul. Kilińskiego, Malborską, Mielczarskiego i Lotniczą 35 do WORD Elbląg przy ul. Skrzydlatej 1"></svg>
                 </div>
 
-                <!-- Real OSM / Leaflet container (initialized lazily when toggled) -->
-                <div class="map-osm-layer" id="map-osm-layer" hidden>
+                <!-- Real Satellite / OSM Leaflet container -->
+                <div class="map-osm-layer" id="map-osm-layer">
                   <div id="osm-map-container"></div>
                   <div class="map-osm-fallback" id="map-osm-fallback" hidden>
-                    <p>Podkład kafelków OpenStreetMap jest chwilowo niedostępny (tryb offline lub blokada sieci).</p>
+                    <p>Podkład satelitarny/OSM jest chwilowo niedostępny (tryb offline lub blokada sieci).</p>
                     <button type="button" class="btn btn-outline btn-sm" id="btn-back-to-vector">Wróć do mapy schematycznej</button>
                   </div>
                 </div>
@@ -347,7 +363,7 @@
                   </div>
                 </div>
                 <a
-                  href="https://www.google.com/maps/dir/?api=1&origin=Lotnicza+35,+82-300+Elbl%C4%85g&destination=Wojew%C3%B3dzki+O%C5%9Brodek+Ruchu+Drogowego,+Skrzydlata+1,+82-300+Elbl%C4%85g&waypoints=54.1566,19.4045|54.1494,19.4071|54.1502,19.4139&travelmode=driving"
+                  href="https://www.google.com/maps/dir/?api=1&origin=54.14975,19.41255&destination=54.14731,19.41133&waypoints=54.15550,19.40233|54.14940,19.40375|54.15046,19.41161&travelmode=driving"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn-outline btn-sm gmaps-link"
@@ -454,6 +470,7 @@
 
   <script src="js/elblag-data.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/satellite-stage.js"></script>
   <script src="js/map-renderer.js"></script>
   <script src="js/scene-engine.js"></script>
   <script src="js/app.js"></script>

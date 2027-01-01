@@ -441,11 +441,27 @@
         }
       });
 
+      if (this.osmMap) {
+        this.data.SCENARIOS.forEach((sc) => {
+          const m = this.osmStopMarkers[sc.id];
+          const pin = m?.getElement()?.querySelector('.sat-stop-pin');
+          if (!pin) return;
+          const ans = answersMap[sc.id];
+          pin.className = 'sat-stop-pin sat-stop-sm';
+          if (sc.id === activeId) pin.classList.add('is-active');
+          else if (ans && hideResults) pin.classList.add('is-saved');
+          else if (ans && ans.correct) pin.classList.add('is-correct');
+          else if (ans && !ans.correct) pin.classList.add('is-wrong');
+        });
+      }
+
       const targetSc = this.data.SCENARIOS.find((s) => s.id === activeId);
       if (targetSc && !skipCarMove) {
         this.setDrivenTrailToRouteIdx(targetSc.mapPos.routeIdx || 0);
         this.animateCarTo(targetSc.mapPos);
         if (this.osmMap && this.osmCarMarker) {
+          const slice = this.data.ROUTE_POLYLINE.slice(0, (targetSc.mapPos.routeIdx || 0) + 1).map((p) => [p.lat, p.lng]);
+          this.osmDrivenLine?.setLatLngs(slice.length > 1 ? slice : []);
           this.osmCarMarker.setLatLng([targetSc.mapPos.lat, targetSc.mapPos.lng]);
           this.osmMap.panTo([targetSc.mapPos.lat, targetSc.mapPos.lng], { animate: true });
         }
@@ -517,6 +533,11 @@
 
         if (startI <= endI) {
           this.setDrivenTrailToRouteIdx(startI + segIdx, { x: cx, y: cy });
+          if (this.osmDrivenLine) {
+            const slice = pts.slice(0, startI + segIdx + 1).map((pt) => [pt.lat, pt.lng]);
+            slice.push([clat, clng]);
+            this.osmDrivenLine.setLatLngs(slice);
+          }
         }
 
         if (this.osmMap && this.osmCarMarker) {
@@ -527,6 +548,10 @@
           this.animFrame = requestAnimationFrame(step);
         } else {
           this.setDrivenTrailToRouteIdx(endI);
+          if (this.osmDrivenLine) {
+            const slice = pts.slice(0, endI + 1).map((pt) => [pt.lat, pt.lng]);
+            this.osmDrivenLine.setLatLngs(slice.length > 1 ? slice : []);
+          }
           if (this.osmMap) {
             this.osmMap.panTo([pts[endI].lat, pts[endI].lng], { animate: true });
           }
@@ -580,7 +605,7 @@
     }
 
     zoomBy(factor) {
-      if (this.mode === 'osm' && this.osmMap) {
+      if (this.mode !== 'vector' && this.osmMap) {
         factor > 1 ? this.osmMap.zoomIn() : this.osmMap.zoomOut();
         return;
       }
@@ -589,7 +614,7 @@
     }
 
     resetView() {
-      if (this.mode === 'osm' && this.osmMap) {
+      if (this.mode !== 'vector' && this.osmMap) {
         const bounds = this.data.ROUTE_POLYLINE.map((p) => [p.lat, p.lng]);
         this.osmMap.fitBounds(bounds, { padding: [26, 26] });
         return;
@@ -601,87 +626,88 @@
     }
 
     setMode(mode) {
-      this.mode = mode;
+      this.mode = mode; // 'satellite' | 'osm' | 'vector'
       if (mode === 'vector') {
         this.vectorLayer.hidden = false;
         this.osmLayer.hidden = true;
       } else {
         this.vectorLayer.hidden = true;
         this.osmLayer.hidden = false;
-        this.ensureOsmMap();
+        this.ensureOsmMap().then(() => {
+          this.applyLeafletBasemap(mode);
+        });
+      }
+    }
+
+    applyLeafletBasemap(mode) {
+      if (!this.osmMap || !this.baseLayers) return;
+      const map = this.osmMap;
+      if (mode === 'satellite') {
+        if (map.hasLayer(this.baseLayers.osm)) map.removeLayer(this.baseLayers.osm);
+        if (!map.hasLayer(this.baseLayers.sat)) this.baseLayers.sat.addTo(map);
+      } else {
+        if (map.hasLayer(this.baseLayers.sat)) map.removeLayer(this.baseLayers.sat);
+        if (!map.hasLayer(this.baseLayers.osm)) this.baseLayers.osm.addTo(map);
       }
     }
 
     ensureOsmMap() {
-      if (this.osmMap || this.osmLoading) {
+      if (this.osmMap) {
         setTimeout(() => this.osmMap?.invalidateSize(), 100);
-        return;
+        return Promise.resolve(this.osmMap);
       }
+      if (this.osmLoading) return Promise.resolve(null);
       this.osmLoading = true;
       this.osmFallback.hidden = true;
 
-      const cssId = 'leaflet-css-cdn';
-      if (!document.getElementById(cssId)) {
-        const link = document.createElement('link');
-        link.id = cssId;
-        link.rel = 'stylesheet';
-        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        document.head.appendChild(link);
-      }
-
-      if (window.L) {
-        this.initLeaflet();
-        return;
-      }
-
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.async = true;
-      const failTimer = setTimeout(() => {
-        if (!this.osmMap) {
+      return window.loadLeafletOnce()
+        .then(() => {
+          this.initLeaflet();
+          return this.osmMap;
+        })
+        .catch(() => {
           this.osmLoading = false;
           this.osmFallback.hidden = false;
-        }
-      }, 6500);
-      script.onload = () => {
-        clearTimeout(failTimer);
-        this.initLeaflet();
-      };
-      script.onerror = () => {
-        clearTimeout(failTimer);
-        this.osmLoading = false;
-        this.osmFallback.hidden = false;
-      };
-      document.head.appendChild(script);
+          return null;
+        });
     }
 
     initLeaflet() {
       if (!window.L || this.osmMap) return;
       const L = window.L;
       const map = L.map(this.osmContainer, { zoomControl: false, attributionControl: true });
-      const tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        maxZoom: 19
-      });
+
+      const satLayer = L.tileLayer(window.ELBLAG_TILES.satellite.url, window.ELBLAG_TILES.satellite.opts);
+      const osmLayer = L.tileLayer(window.ELBLAG_TILES.osm.url, window.ELBLAG_TILES.osm.opts);
+
       let tileErrors = 0;
-      tiles.on('tileerror', () => {
+      const onErr = () => {
         tileErrors++;
-        if (tileErrors >= 4) {
+        if (tileErrors >= 6) {
           this.osmFallback.hidden = false;
         }
-      });
-      tiles.addTo(map);
+      };
+      satLayer.on('tileerror', onErr);
+      osmLayer.on('tileerror', onErr);
+
+      this.baseLayers = { sat: satLayer, osm: osmLayer };
+      this.osmMap = map;
+      this.applyLeafletBasemap(this.mode === 'osm' ? 'osm' : 'satellite');
 
       const coords = this.data.ROUTE_POLYLINE.map((p) => [p.lat, p.lng]);
-      L.polyline(coords, { color: '#19228f', weight: 9, opacity: 0.7, dashArray: '1 12', lineCap: 'round' }).addTo(map);
-      L.polyline(coords, { color: '#3c4eff', weight: 5, opacity: 0.95, dashArray: '1 12', lineCap: 'round' }).addTo(map);
+      L.polyline(coords, { color: '#0e145c', weight: 9, opacity: 0.72, dashArray: '1 12', lineCap: 'round' }).addTo(map);
+      L.polyline(coords, { color: '#5a6bff', weight: 5, opacity: 0.96, dashArray: '1 12', lineCap: 'round' }).addTo(map);
+
+      this.osmDrivenLine = L.polyline([], {
+        color: '#f26a21', weight: 5, opacity: 0.88, lineCap: 'round', lineJoin: 'round'
+      }).addTo(map);
 
       this.data.SCENARIOS.forEach((sc) => {
         const icon = L.divIcon({
           className: '',
-          html: `<div style="width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #2336c7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;color:#1e1c1a;box-shadow:0 2px 6px rgba(0,0,0,0.2)">${sc.id}</div>`,
-          iconSize: [22, 22],
-          iconAnchor: [11, 11]
+          html: `<div class="sat-stop-pin sat-stop-sm" data-map-stop="${sc.id}">${sc.id}</div>`,
+          iconSize: [21, 21],
+          iconAnchor: [10.5, 10.5]
         });
         const m = L.marker([sc.mapPos.lat, sc.mapPos.lng], { icon }).addTo(map);
         m.bindTooltip(`${sc.id}. ${sc.shortTitle}`, { direction: 'top' });
@@ -691,22 +717,21 @@
 
       const wordIcon = L.divIcon({
         className: '',
-        html: `<div style="background:#d93025;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.25)">WORD Elbląg</div>`,
+        html: `<div style="background:#d93025;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.28)">WORD Elbląg</div>`,
         iconSize: [80, 22],
-        iconAnchor: [40, -6]
+        iconAnchor: [-10, 11]
       });
-      L.marker([54.14605, 19.41335], { icon: wordIcon }).addTo(map);
+      L.marker([54.14716, 19.41099], { icon: wordIcon }).addTo(map);
 
       const carIcon = L.divIcon({
         className: '',
-        html: `<div style="width:24px;height:24px;border-radius:50%;background:#1d6ec9;border:2.5px solid #fff;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.3)">L</div>`,
+        html: `<div style="width:24px;height:24px;border-radius:50%;background:#1d6ec9;border:2.5px solid #fff;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.34)">L</div>`,
         iconSize: [24, 24],
         iconAnchor: [12, 12]
       });
-      this.osmCarMarker = L.marker([54.15665, 19.40445], { icon: carIcon, zIndexOffset: 900 }).addTo(map);
+      this.osmCarMarker = L.marker([coords[0][0], coords[0][1]], { icon: carIcon, zIndexOffset: 900 }).addTo(map);
 
-      map.fitBounds(coords, { padding: [26, 26] });
-      this.osmMap = map;
+      map.fitBounds(coords, { paddingTopLeft: [34, 28], paddingBottomRight: [44, 54] });
       this.osmLoading = false;
       setTimeout(() => map.invalidateSize(), 150);
     }

@@ -37,6 +37,7 @@
   const state = {
     mode: 'fullRoute',          // 'fullRoute' | 'learn' | 'exam'
     routeVariant: 'full',       // 'full' | 'short'
+    stageView: 'satellite',     // 'satellite' | '2d'
     queue: [...DATA.SCENARIOS],
     currentIdx: 0,
     answers: {},                // scenarioId -> { chosen, correct, timedOut }
@@ -80,12 +81,48 @@
   const heroEngine = new window.RoadSceneEngine($('hero-canvas'));
   const gameEngine = new window.RoadSceneEngine($('game-canvas'), {
     onSpeedChange: (kmh) => {
+      if (state.stageView !== '2d') return;
       const el = $('game-speed-val');
       if (el) el.textContent = String(Math.max(0, kmh));
     }
   });
 
-  // Initialize Interactive Elbląg Map
+  // Initialize Real Satellite Aerial Stage
+  const satStage = new window.SatelliteDriveStage({
+    container: $('sat-stage-layer'),
+    mapEl: $('sat-stage-map'),
+    fallbackEl: $('sat-stage-fallback'),
+    onSpeedChange: (kmh) => {
+      if (state.stageView !== 'satellite') return;
+      const el = $('game-speed-val');
+      if (el) el.textContent = String(Math.max(0, kmh));
+    }
+  });
+
+  function setStageView(view) {
+    state.stageView = view;
+    const isSat = view === 'satellite';
+    $('stage-sat-btn').classList.toggle('is-active', isSat);
+    $('stage-sat-btn').setAttribute('aria-selected', String(isSat));
+    $('stage-2d-btn').classList.toggle('is-active', !isSat);
+    $('stage-2d-btn').setAttribute('aria-selected', String(!isSat));
+    $('sat-stage-layer').hidden = !isSat;
+    if (isSat) {
+      const sc = state.queue[state.currentIdx];
+      satStage.ensureReady().then(() => {
+        if (sc) {
+          satStage.focusScenario(sc);
+          satStage.updateStopColors(sc.id, state.answers, isBlindDrive());
+          const ans = state.answers[sc.id];
+          if (ans && !isBlindDrive()) satStage.triggerOutcome(sc, ans.correct);
+        }
+      });
+    } else {
+      gameEngine.resize();
+    }
+  }
+
+  // Initialize Interactive Elbląg Map (default: real Satellite imagery!)
   const mapRenderer = new window.ElblagMapRenderer({
     svg: $('elblag-map-svg'),
     viewport: $('map-viewport'),
@@ -396,7 +433,10 @@
       nextBtn.textContent = state.currentIdx < state.queue.length - 1
         ? 'Jedź dalej →'
         : 'Zobacz arkusz wyników →';
-      if (!o.keepCanvas) gameEngine.triggerOutcome(ans.correct);
+      if (!o.keepCanvas) {
+        gameEngine.triggerOutcome(ans.correct);
+        if (state.stageView === 'satellite') satStage.triggerOutcome(sc, ans.correct);
+      }
     } else {
       fb.hidden = true;
       banner.hidden = true;
@@ -418,6 +458,13 @@
       hideResults: blind,
       skipCarMove: Boolean(o.skipCarMove)
     });
+    if (state.stageView === 'satellite') {
+      satStage.ensureReady().then(() => {
+        if (!o.skipCarMove) satStage.focusScenario(sc);
+        satStage.updateStopColors(sc.id, state.answers, blind);
+        if (ans && !blind) satStage.triggerOutcome(sc, ans.correct);
+      });
+    }
     renderScenariosGrid();
   }
 
@@ -433,6 +480,9 @@
           hideResults: false,
           skipCarMove: true
         });
+        if (state.stageView === 'satellite') {
+          satStage.updateStopColors(state.queue[state.currentIdx].id, state.answers, false);
+        }
         renderScenariosGrid();
       }
       showResults();
@@ -459,11 +509,19 @@
       renderRouteDriveBar();
 
       mapRenderer.driveCarAlongRoute(fromSc.mapPos.routeIdx, toSc.mapPos.routeIdx, durSec * 1000);
-      gameEngine.startTransit(fromSc, toSc, durSec, distMeters, () => {
-        state.inTransit = false;
-        state.currentIdx = nextIdx;
-        renderGameScenario();
-      });
+      if (state.stageView === 'satellite' && satStage.map) {
+        satStage.driveAlongRoute(fromSc.mapPos.routeIdx, toSc.mapPos.routeIdx, durSec * 1000, () => {
+          state.inTransit = false;
+          state.currentIdx = nextIdx;
+          renderGameScenario();
+        });
+      } else {
+        gameEngine.startTransit(fromSc, toSc, durSec, distMeters, () => {
+          state.inTransit = false;
+          state.currentIdx = nextIdx;
+          renderGameScenario();
+        });
+      }
     } else {
       state.currentIdx = nextIdx;
       renderGameScenario();
@@ -837,17 +895,34 @@
 
   $('game-next-btn').addEventListener('click', () => driveToNextStop());
 
-  // Map Controls
-  $('map-vector-btn').addEventListener('click', () => {
-    $('map-vector-btn').classList.add('is-active');
-    $('map-osm-btn').classList.remove('is-active');
-    mapRenderer.setMode('vector');
+  // Stage View Controls (Satelita na żywo vs Symulacja 2.5D)
+  $('stage-sat-btn').addEventListener('click', () => setStageView('satellite'));
+  $('stage-2d-btn').addEventListener('click', () => setStageView('2d'));
+  $('btn-sat-to-2d').addEventListener('click', () => setStageView('2d'));
+
+  // Map Controls (Satelita / OSM / Schemat)
+  function syncMapStyleButtons(activeMode) {
+    $('map-sat-btn').classList.toggle('is-active', activeMode === 'satellite');
+    $('map-sat-btn').setAttribute('aria-selected', String(activeMode === 'satellite'));
+    $('map-osm-btn').classList.toggle('is-active', activeMode === 'osm');
+    $('map-osm-btn').setAttribute('aria-selected', String(activeMode === 'osm'));
+    $('map-vector-btn').classList.toggle('is-active', activeMode === 'vector');
+    $('map-vector-btn').setAttribute('aria-selected', String(activeMode === 'vector'));
+  }
+
+  $('map-sat-btn').addEventListener('click', () => {
+    syncMapStyleButtons('satellite');
+    mapRenderer.setMode('satellite');
   });
 
   $('map-osm-btn').addEventListener('click', () => {
-    $('map-osm-btn').classList.add('is-active');
-    $('map-vector-btn').classList.remove('is-active');
+    syncMapStyleButtons('osm');
     mapRenderer.setMode('osm');
+  });
+
+  $('map-vector-btn').addEventListener('click', () => {
+    syncMapStyleButtons('vector');
+    mapRenderer.setMode('vector');
   });
 
   $('btn-back-to-vector').addEventListener('click', () => {
@@ -896,10 +971,13 @@
     }
   });
 
-  // Boot into full-route mode by default
+  // Boot into full-route continuous drive on REAL satellite imagery
   updateBestScoreBanner();
   renderHero();
   syncModeButtons();
   syncRouteButtons();
+  syncMapStyleButtons('satellite');
+  mapRenderer.setMode('satellite');
+  setStageView('satellite');
   renderGameScenario();
 })();
