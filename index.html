@@ -2,552 +2,134 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZdamTo Elbląg — Przećwicz trasę egzaminacyjną WORD</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d6ec9'/%3E%3Ctext x='16' y='23' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-size='20' font-weight='800'%3EL%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ZdamTo Elbląg — Symulator 3D tras egzaminacyjnych WORD</title>
   <meta
     name="description"
-    content="Interaktywna gra egzaminacyjna na prawo jazdy kat. B z prawdziwą trasą po Elblągu: al. Tysiąclecia (DW 500), ul. Kilińskiego, Malborska, Mielczarskiego, Lotnicza 35 i WORD Elbląg (ul. Skrzydlata 1)."
+    content="Interaktywny symulator 3D tras egzaminacyjnych na prawo jazdy kat. B w Elblągu (WORD Elbląg, ul. Skrzydlata 1). Geometria ulic z OpenStreetMap, silnik Three.js."
   />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23185ab3'/%3E%3Ctext x='16' y='23' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-size='20' font-weight='800'%3EL%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Header -->
-  <header class="site-header" id="site-header">
-    <div class="container header-inner">
-      <a href="#start" class="brand" id="brand-logo" aria-label="ZdamTo Elbląg — strona główna">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 28" width="32" height="25" fill="none">
-            <path d="M5 10L13 22L30 7" stroke="#1e1c1a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M5 10L13 22L30 7" stroke="#fdfaf5" stroke-width="1.3" stroke-dasharray="2.5 3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="5" cy="10" r="2.2" fill="#c8561d"/>
-            <path d="M29 7V1.5" stroke="#2d6a3e" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M29 1.5L34.5 3.6L29 5.7V1.5Z" fill="#2d6a3e"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-dark">Zdam</span><span class="brand-green">To</span>
-        </span>
-        <span class="brand-city">Elbląg</span>
-      </a>
+  <!-- STRONA STARTOWA (prosta i czysta: wybór WORD, wybór trasy, Start) -->
+  <main class="start-screen" id="start-screen">
+    <div class="start-container">
+      <header class="start-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <div>
+            <div class="brand-name">Zdam<span>To</span></div>
+            <div class="brand-sub">Symulator 3D · kat. B</div>
+          </div>
+        </div>
+        <span class="stage-tag">Etap 1 · Start i kabina 3D</span>
+      </header>
 
-      <nav class="site-nav" aria-label="Nawigacja główna">
-        <a href="#jak-to-dziala" class="nav-link">Jak to działa</a>
-        <a href="#gra" class="nav-link" id="nav-route-link">Mapa trasy</a>
-        <a href="#scenariusze" class="nav-link">Scenariusze</a>
-        <button
-          type="button"
-          class="icon-btn"
-          id="sound-toggle"
-          aria-pressed="false"
-          aria-label="Włącz dźwięki"
-          title="Włącz / wyłącz dźwięki"
-        >
-          <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-            <line x1="23" y1="9" x2="17" y2="15"/>
-            <line x1="17" y1="9" x2="23" y2="15"/>
-          </svg>
-          <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
-            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-          </svg>
+      <section class="start-intro">
+        <h1>Wybierz trasę egzaminacyjną</h1>
+        <p>Auto jedzie samo — Ty obserwujesz drogę z fotela kierowcy i podejmujesz decyzje na skrzyżowaniach, przejściach i znakach. Geometria tras pochodzi bezpośrednio z OpenStreetMap.</p>
+      </section>
+
+      <section class="picker-block" aria-labelledby="word-label">
+        <div class="picker-label" id="word-label">Ośrodek egzaminacyjny (WORD)</div>
+        <div class="word-list" id="word-list" role="radiogroup" aria-labelledby="word-label"></div>
+      </section>
+
+      <section class="picker-block" aria-labelledby="routes-label">
+        <div class="picker-label" id="routes-label">Trasa</div>
+        <div class="routes-grid" id="routes-grid" role="radiogroup" aria-labelledby="routes-label"></div>
+      </section>
+
+      <div class="start-cta-row">
+        <div class="start-selection-summary" id="selection-summary"></div>
+        <button type="button" class="btn-start" id="btn-start">
+          Start <span aria-hidden="true">→</span>
         </button>
-      </nav>
+      </div>
+
+      <details class="osm-verify-details" id="osm-verify-details">
+        <summary>Brakujące dane w OSM do sprawdzenia w Street View (wybrana trasa)</summary>
+        <ul class="osm-verify-list" id="osm-verify-list"></ul>
+      </details>
+
+      <footer class="start-footer">
+        <span>Geometria dróg i budynków: © OpenStreetMap contributors (ODbL)</span>
+        <span>Silnik 3D: Three.js (MIT) · Pojazd: Kia Rio IV</span>
+      </footer>
     </div>
-  </header>
-
-  <main>
-    <!-- Hero Section (WreszcieZdam-inspired split layout) -->
-    <section class="hero" id="start">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="hero-kicker">
-            <span class="car-badge" aria-hidden="true">
-              <svg viewBox="0 0 42 30" width="38" height="27" fill="none">
-                <rect x="15" y="1" width="12" height="9" rx="2" fill="#2c6eb5"/>
-                <text x="21" y="8" text-anchor="middle" fill="#fff" font-size="7" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">L</text>
-                <path d="M8 17L12 10H30L34 17" fill="#d96b2b"/>
-                <rect x="4" y="16" width="34" height="9" rx="4" fill="#c8561d"/>
-                <path d="M12.5 11.8H29.5L31.5 16H10.5L12.5 11.8Z" fill="#dcebf7"/>
-                <circle cx="11" cy="25" r="4" fill="#262320"/>
-                <circle cx="11" cy="25" r="1.7" fill="#d5cfc6"/>
-                <circle cx="31" cy="25" r="4" fill="#262320"/>
-                <circle cx="31" cy="25" r="1.7" fill="#d5cfc6"/>
-              </svg>
-            </span>
-            <span>Prawo jazdy kat. B · WORD Elbląg</span>
-          </div>
-
-          <h1 class="hero-title">
-            Przećwicz trasę<br />
-            <span class="hero-accent">po Elblągu</span>
-          </h1>
-
-          <p class="hero-subtitle">
-            Kogo przepuszczasz? Na który pas wjeżdżasz? Auto „L” (Kia Rio IV) jedzie samo trasą z Twojej mapy Google, a Ty podejmujesz decyzje i od razu poznajesz odpowiedź.
-          </p>
-
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary" id="btn-open-exam-window">
-              Otwórz egzamin 3D <span aria-hidden="true">→</span>
-            </button>
-            <button type="button" class="btn btn-outline" id="btn-start-full-route">
-              Cała trasa na mapie
-            </button>
-            <button type="button" class="btn-text" id="btn-start-learn">
-              Tryb nauki
-            </button>
-          </div>
-
-          <div class="hero-meta">
-            <a href="#scenariusze" class="meta-link" id="meta-route-link">
-              Start z WORD Elbląg (ul. Skrzydlata 1) · znaki 3D · rozglądanie się przy pasach ↓
-            </a>
-          </div>
-
-          <div class="hero-best-score" id="hero-best-score" hidden></div>
-        </div>
-
-        <!-- Live Interactive Preview Card (same signature card as reference) -->
-        <div class="hero-preview-wrap">
-          <div class="sim-card hero-sim-card" id="hero-card">
-            <div class="scene-stage scene-stage-hero">
-              <canvas id="hero-canvas" aria-label="Animowana symulacja ulicy w Elblągu przy Activity Park"></canvas>
-              <div class="scene-location-pill">
-                <span class="loc-district">Osiek</span>
-                <span class="loc-street">ul. Kilińskiego, Activity Park</span>
-              </div>
-              <div class="scene-sign-slot" id="hero-sign-slot" aria-hidden="true"></div>
-            </div>
-
-            <div class="question-pane">
-              <div class="question-header-row">
-                <span class="question-kicker" id="hero-q-kicker">SPRÓBUJ: PYTANIE 1 Z 3</span>
-                <span class="category-chip" id="hero-q-cat">Piesi</span>
-              </div>
-
-              <h2 class="question-title" id="hero-q-title">
-                Spomiędzy aut po prawej wytacza się na jezdnię piłka. Co robisz?
-              </h2>
-
-              <div class="options-list" id="hero-options" role="group" aria-label="Wybierz odpowiedź"></div>
-
-              <div class="feedback-box" id="hero-feedback" hidden></div>
-
-              <div class="card-footer-row">
-                <div class="progress-dots" id="hero-dots" aria-label="Postęp podglądu"></div>
-                <div class="hero-card-btns">
-                  <button type="button" class="btn-text" id="hero-replay-btn" title="Powtórz animację">↺ Powtórz</button>
-                  <button type="button" class="btn btn-primary btn-sm" id="hero-next-btn" hidden>
-                    Następne →
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Interactive Game Section -->
-    <section class="game-section" id="gra" aria-label="Interaktywna gra z mapą trasy w Elblągu">
-      <div class="container">
-        <div class="game-toolbar">
-          <div class="toolbar-left">
-            <h2 class="section-title-sm">Trasa egzaminacyjna Elbląg</h2>
-            <div class="segmented-control" role="tablist" aria-label="Tryb gry">
-              <button type="button" role="tab" class="seg-btn is-active" id="mode-full-route-btn" aria-selected="true">
-                Cała trasa
-              </button>
-              <button type="button" role="tab" class="seg-btn" id="mode-learn-btn" aria-selected="false">
-                Tryb nauki
-              </button>
-              <button type="button" role="tab" class="seg-btn" id="mode-exam-btn" aria-selected="false">
-                Tryb egzaminu
-              </button>
-            </div>
-            <div class="segmented-control" role="tablist" aria-label="Kierunek trasy">
-              <button type="button" role="tab" class="seg-btn is-active" id="dir-from-word-btn" aria-selected="true">
-                Od WORD
-              </button>
-              <button type="button" role="tab" class="seg-btn" id="dir-to-word-btn" aria-selected="false">
-                Do WORD
-              </button>
-            </div>
-            <div class="segmented-control" role="tablist" aria-label="Wariant trasy">
-              <button type="button" role="tab" class="seg-btn is-active" id="route-full-btn" aria-selected="true">
-                Pełna (10)
-              </button>
-              <button type="button" role="tab" class="seg-btn" id="route-short-btn" aria-selected="false">
-                Skrót (4)
-              </button>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-toolbar-exam-window">
-              Okno 3D ↗
-            </button>
-          </div>
-
-          <div class="toolbar-stats">
-            <div class="stat-pill" id="stat-progress">
-              <span class="stat-label">Punkt</span>
-              <strong id="stat-progress-val">1 / 10</strong>
-            </div>
-            <div class="stat-pill stat-pill-neutral" id="stat-saved" hidden>
-              <span class="stat-label">Zapisano</span>
-              <strong id="stat-saved-val">0 / 10</strong>
-            </div>
-            <div class="stat-pill stat-pill-neutral" id="stat-distance" hidden>
-              <span class="stat-label">Dystans</span>
-              <strong id="stat-distance-val">0,0 / 3,3 km</strong>
-            </div>
-            <div class="stat-pill stat-pill-good" id="stat-score">
-              <span class="stat-label">Poprawne</span>
-              <strong id="stat-score-val">0</strong>
-            </div>
-            <div class="stat-pill stat-pill-warn" id="stat-errors">
-              <span class="stat-label" id="stat-errors-label">Błędy</span>
-              <strong id="stat-errors-val">0</strong>
-            </div>
-            <button type="button" class="btn-ghost" id="btn-reset-game">Od nowa</button>
-          </div>
-        </div>
-
-        <!-- Continuous Full-Route Progress Bar -->
-        <div class="route-drive-bar" id="route-drive-bar" hidden>
-          <div class="route-drive-head">
-            <span class="route-drive-label" id="route-drive-label">
-              Tryb ciągłej jazdy od WORD Elbląg · Odpowiedzi i przepisy PRD pojawią się po ukończeniu trasy
-            </span>
-            <span class="route-drive-km" id="route-drive-km">0,0 / 3,3 km</span>
-          </div>
-          <div class="route-drive-track">
-            <div class="route-drive-fill" id="route-drive-fill"></div>
-          </div>
-          <div class="route-drive-stops" id="route-drive-stops" aria-label="Postęp przystanków"></div>
-        </div>
-
-        <div class="game-grid">
-          <!-- Left: Active Driving Simulation + Decision Panel -->
-          <div class="game-main-col">
-            <div class="sim-card game-sim-card" id="game-card">
-              <div class="scene-stage scene-stage-game">
-                <canvas id="game-canvas" aria-label="Interaktywna symulacja drogi 2.5D na trasie w Elblągu"></canvas>
-
-                <!-- 3D First-Person Cockpit View with standing road signs -->
-                <canvas id="game-3d-canvas" class="stage-3d-canvas" aria-label="Widok 3D z kabiny kierowcy ze znakami drogowymi i rozglądaniem się" hidden></canvas>
-
-                <!-- Live Real Satellite Aerial View (Esri World Imagery) -->
-                <div class="sat-stage-layer" id="sat-stage-layer" hidden>
-                  <div id="sat-stage-map"></div>
-                  <div class="map-osm-fallback" id="sat-stage-fallback" hidden>
-                    <p>Zdjęcia satelitarne są chwilowo niedostępne (tryb offline lub blokada sieci).</p>
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-sat-to-2d">Przełącz na widok 3D</button>
-                  </div>
-                </div>
-
-                <div class="scene-hud-top">
-                  <div class="scene-location-pill">
-                    <span class="loc-district" id="game-loc-district">WORD</span>
-                    <span class="loc-street" id="game-loc-street">ul. Skrzydlata 1 · WORD Elbląg</span>
-                  </div>
-
-                  <div class="scene-hud-right">
-                    <div class="stage-view-toggle" role="tablist" aria-label="Widok drogi">
-                      <button type="button" role="tab" class="stage-view-btn is-active" id="stage-3d-btn" aria-selected="true">3D</button>
-                      <button type="button" role="tab" class="stage-view-btn" id="stage-sat-btn" aria-selected="false">Satelita</button>
-                      <button type="button" role="tab" class="stage-view-btn" id="stage-2d-btn" aria-selected="false">2.5D</button>
-                    </div>
-                    <div class="speed-pill" id="game-speed-pill">
-                      <span id="game-speed-val">22</span>
-                      <small>km/h</small>
-                    </div>
-                    <button type="button" class="hud-icon-btn" id="game-replay-btn" title="Powtórz animację" aria-label="Powtórz animację">↺</button>
-                    <button type="button" class="hud-icon-btn" id="game-pause-btn" title="Pauza / Wznów" aria-label="Pauza lub wznów">❚❚</button>
-                  </div>
-                </div>
-
-                <div class="scene-sign-slot" id="game-sign-slot" aria-label="Znak drogowy w sytuacji"></div>
-
-                <div class="scene-phase-banner" id="game-phase-banner" hidden></div>
-              </div>
-
-              <!-- Mandatory Look-Around Bar (Rozglądanie się przy pasach / skrzyżowaniach) -->
-              <div class="look-bar" id="game-look-bar">
-                <div class="look-bar-label">
-                  <span class="look-icon" aria-hidden="true">👀</span>
-                  <span id="game-look-text">Rozejrzyj się przed decyzją:</span>
-                </div>
-                <div class="look-bar-btns">
-                  <button type="button" class="look-btn" id="game-look-left-btn">◀ Lewo <kbd>Q</kbd></button>
-                  <button type="button" class="look-btn look-btn-center" id="game-look-center-btn" title="Patrz prosto">Prosto</button>
-                  <button type="button" class="look-btn" id="game-look-right-btn">Prawo <kbd>E</kbd> ▶</button>
-                </div>
-              </div>
-
-              <!-- Optional Exam Mode Timer -->
-              <div class="timer-track" id="exam-timer-track" hidden>
-                <div class="timer-fill" id="exam-timer-fill"></div>
-              </div>
-
-              <div class="question-pane question-pane-game">
-                <div class="question-header-row">
-                  <span class="question-kicker" id="game-q-kicker">SYTUACJA 1 Z 10</span>
-                  <div class="chips-group">
-                    <span class="exam-critical-chip" id="game-critical-chip" hidden>Zadanie krytyczne</span>
-                    <span class="exam-timer-text" id="exam-timer-text" hidden>15 s</span>
-                    <span class="category-chip" id="game-q-cat">Pierwszeństwo</span>
-                  </div>
-                </div>
-
-                <h3 class="question-title question-title-game" id="game-q-title">
-                  Ładowanie sytuacji…
-                </h3>
-                <p class="question-context" id="game-q-context"></p>
-
-                <div class="options-list" id="game-options" role="group" aria-label="Opcje decyzji kierowcy"></div>
-
-                <div class="feedback-box" id="game-feedback" hidden></div>
-
-                <div class="card-footer-row game-footer-row">
-                  <div class="keyboard-hint" style="white-space: nowrap;">
-                    <kbd>Q</kbd>/<kbd>E</kbd> rozejrzyj się · <kbd>1–3</kbd> wybór · <kbd>Enter</kbd> dalej
-                  </div>
-                  <div class="game-footer-actions">
-                    <button type="button" class="btn-text" id="game-prev-btn">← Poprzednia</button>
-                    <button type="button" class="btn btn-primary btn-sm" id="game-next-btn" disabled>
-                      Jedź dalej →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: Interactive Real Satellite / OSM / Vector Map -->
-          <aside class="game-map-col" aria-label="Mapa trasy w Elblągu">
-            <div class="map-card">
-              <div class="map-card-header">
-                <div>
-                  <div class="map-title">Mapa trasy · Elbląg</div>
-                  <div class="map-sub">przez: Malborska i Jana Kilińskiego · <strong>3,3 km</strong></div>
-                </div>
-                <div class="segmented-control seg-compact" role="tablist" aria-label="Styl mapy">
-                  <button type="button" role="tab" class="seg-btn is-active" id="map-sat-btn" aria-selected="true">
-                    Satelita
-                  </button>
-                  <button type="button" role="tab" class="seg-btn" id="map-osm-btn" aria-selected="false">
-                    OSM
-                  </button>
-                  <button type="button" role="tab" class="seg-btn" id="map-vector-btn" aria-selected="false">
-                    Schemat
-                  </button>
-                </div>
-              </div>
-
-              <div class="map-viewport" id="map-viewport">
-                <!-- Vector Google-Maps-styled Elbląg map (offline backup) -->
-                <div class="map-vector-layer" id="map-vector-layer" hidden>
-                  <svg id="elblag-map-svg" viewBox="0 0 760 540" role="img" aria-label="Interaktywna mapa trasy egzaminacyjnej w Elblągu od al. Tysiąclecia przez ul. Kilińskiego, Malborską, Mielczarskiego i Lotniczą 35 do WORD Elbląg przy ul. Skrzydlatej 1"></svg>
-                </div>
-
-                <!-- Real Satellite / OSM Leaflet container -->
-                <div class="map-osm-layer" id="map-osm-layer">
-                  <div id="osm-map-container"></div>
-                  <div class="map-osm-fallback" id="map-osm-fallback" hidden>
-                    <p>Podkład satelitarny/OSM jest chwilowo niedostępny (tryb offline lub blokada sieci).</p>
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-back-to-vector">Wróć do mapy schematycznej</button>
-                  </div>
-                </div>
-
-                <!-- Map Controls (like Google Maps) -->
-                <div class="map-zoom-controls" aria-label="Kontrola powiększenia mapy">
-                  <button type="button" id="map-zoom-in" title="Przybliż" aria-label="Przybliż mapę">+</button>
-                  <button type="button" id="map-zoom-out" title="Oddal" aria-label="Oddal mapę">−</button>
-                  <button type="button" id="map-zoom-reset" title="Wyśrodkuj trasę" aria-label="Wyśrodkuj trasę">⌖</button>
-                </div>
-
-                <!-- Compact route legend -->
-                <div class="map-legend">
-                  <span class="legend-item"><i class="dot-route"></i> Trasa z mapy</span>
-                  <span class="legend-item"><i class="dot-word"></i> WORD Elbląg</span>
-                  <span class="legend-item"><i class="dot-car"></i> Auto „L”</span>
-                </div>
-              </div>
-
-              <div class="map-card-footer">
-                <div class="map-active-info">
-                  <span class="active-pin-num" id="map-active-num">1</span>
-                  <div>
-                    <strong id="map-active-title">al. Tysiąclecia (DW 500)</strong>
-                    <span id="map-active-note">Start pętli · wjazd w ul. Jana Kilińskiego</span>
-                  </div>
-                </div>
-                <a
-                  href="https://www.google.com/maps/dir/?api=1&origin=54.14975,19.41255&destination=54.14731,19.41133&waypoints=54.15550,19.40233|54.14940,19.40375|54.15046,19.41161&travelmode=driving"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-outline btn-sm gmaps-link"
-                  id="gmaps-external-link"
-                >
-                  Otwórz w Google Maps ↗
-                </a>
-              </div>
-            </div>
-          </aside>
-        </div>
-
-        <!-- Route Scenarios Strip -->
-        <section class="scenarios-section" id="scenariusze" aria-label="Lista sytuacji na trasie">
-          <div class="scenarios-head">
-            <div>
-              <h2 class="section-title-sm">Przystanki na trasie w Elblągu</h2>
-              <p class="section-sub">Kliknij dowolne miejsce z Twojej mapy, aby poćwiczyć konkretne skrzyżowanie lub manewr.</p>
-            </div>
-          </div>
-          <div class="scenarios-grid" id="scenarios-grid"></div>
-        </section>
-      </div>
-    </section>
-
-    <!-- How it works (minimal, clean 3 steps) -->
-    <section class="how-section" id="jak-to-dziala">
-      <div class="container">
-        <div class="how-head">
-          <h2 class="section-title">Jak działa trening trasy?</h2>
-          <p class="section-sub">Bez instalowania aplikacji i bez kluczy API do Google Maps — odpalasz i jedziesz po prawdziwym Elblągu.</p>
-        </div>
-
-        <div class="how-grid">
-          <article class="how-item">
-            <span class="how-num">01</span>
-            <h3>Obserwujesz sytuację na drodze</h3>
-            <p>Kia Rio IV z literą „L” (tak jak na egzaminie w WORD Elbląg) sama dojeżdża do kolejnego skrzyżowania, przejścia lub przejazdu.</p>
-          </article>
-          <article class="how-item">
-            <span class="how-num">02</span>
-            <h3>Podejmujesz decyzję A, B lub C</h3>
-            <p>Wybierasz manewr kliknięciem albo klawiszami 1–3. W trybie egzaminu masz 15 sekund i obowiązują zasady błędów krytycznych WORD.</p>
-          </article>
-          <article class="how-item">
-            <span class="how-num">03</span>
-            <h3>Widzisz skutek i przepis PRD</h3>
-            <p>Auto wykonuje manewr na żywo na animacji. Od razu dostajesz jasne wyjaśnienie oparte na Prawie o ruchu drogowym i praktyce z Elbląga.</p>
-          </article>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- Dedicated Full-Screen 3D Exam Window Modal (Start from WORD Elbląg) -->
-  <div class="exam-window-backdrop" id="exam-window-modal" hidden role="dialog" aria-modal="true" aria-labelledby="exam-win-title">
-    <div class="exam-window">
-      <div class="exam-win-header">
-        <div class="exam-win-brand">
-          <span class="exam-win-badge">WORD ELBLĄG · 3D</span>
-          <div>
-            <strong id="exam-win-title">Start: ul. Skrzydlata 1 → DW 500</strong>
-            <span id="exam-win-sub">Trasa 3,3 km · Przeciągnij obraz lub użyj Q / E, aby się rozejrzeć</span>
-          </div>
-        </div>
-        <div class="exam-win-top-right">
-          <span class="exam-win-progress" id="exam-win-progress">1 / 10</span>
-          <span class="exam-win-speed"><strong id="exam-win-speed-val">22</strong> km/h</span>
-          <button type="button" class="exam-win-close" id="exam-win-close" aria-label="Zamknij okno egzaminu">✕</button>
-        </div>
-      </div>
+  <!-- OKNO GRY (pełny ekran, otwiera się dopiero po kliknięciu "Start") -->
+  <section class="game-screen" id="game-screen" hidden aria-label="Okno gry 3D">
+    <div class="three-viewport" id="three-viewport" aria-label="Widok 3D z fotela kierowcy"></div>
 
-      <div class="exam-win-viewport">
-        <canvas id="exam-3d-canvas" aria-label="Pełnoekranowy widok 3D z kabiny podczas egzaminu od WORD Elbląg"></canvas>
-        <div class="exam-win-sign-slot" id="exam-win-signs"></div>
-        <div class="exam-win-pip" id="exam-win-pip" aria-label="Mini-mapa postępu">
-          <svg id="exam-win-minimap" viewBox="0 0 760 540"></svg>
-        </div>
-        <button type="button" class="exam-look-overlay exam-look-left" id="exam-look-left-btn">◀ Lewo <kbd>Q</kbd></button>
-        <button type="button" class="exam-look-overlay exam-look-right" id="exam-look-right-btn">Prawo <kbd>E</kbd> ▶</button>
-        <div class="exam-win-banner" id="exam-win-banner" hidden></div>
+    <!-- Górny HUD -->
+    <div class="hud-top">
+      <div class="hud-route-pill">
+        <span class="hud-route-title" id="hud-route-title">Trasa</span>
+        <span class="hud-route-meta" id="hud-route-meta">WORD Elbląg · ul. Skrzydlata 1</span>
       </div>
-
-      <div class="exam-win-dock">
-        <div class="exam-win-dock-head">
-          <span class="question-kicker" id="exam-win-kicker">PRZYSTANEK 1 Z 10 · WORD</span>
-          <div class="exam-win-look-chips" id="exam-win-look-chips"></div>
-          <span class="category-chip" id="exam-win-cat">Strefa ruchu</span>
-        </div>
-        <h3 class="exam-win-question" id="exam-win-question">Ładowanie…</h3>
-        <div class="exam-win-options" id="exam-win-options"></div>
-        <div class="exam-win-feedback" id="exam-win-feedback" hidden></div>
+      <div class="hud-actions">
+        <button type="button" class="hud-btn" id="btn-fullscreen" title="Pełny ekran" aria-label="Przełącz pełny ekran">
+          ⛶ <span class="lbl-hide-sm">Pełny ekran</span>
+        </button>
+        <button type="button" class="hud-btn" id="btn-pause" aria-label="Pauza">
+          ❚❚ <span class="lbl-hide-sm">Pauza</span>
+        </button>
+        <button type="button" class="hud-btn hud-btn-exit" id="btn-exit" aria-label="Wyjdź do menu">
+          ✕ <span class="lbl-hide-sm">Menu</span>
+        </button>
       </div>
     </div>
-  </div>
 
-  <!-- Results Modal (Arkusz Egzaminacyjny WORD Elbląg) -->
-  <div class="modal-backdrop" id="results-modal" hidden role="dialog" aria-modal="true" aria-labelledby="results-title">
-    <div class="results-card">
-      <button type="button" class="modal-close" id="results-close-btn" aria-label="Zamknij podsumowanie">✕</button>
-      <div class="results-badge" id="results-badge">WYNIK POZYTYWNY</div>
-      <h2 class="results-title" id="results-title">Arkusz przebiegu trasy — Elbląg</h2>
-      <p class="results-summary" id="results-summary"></p>
+    <div class="hud-stage-note" id="hud-stage-note">
+      Etap 1 · Podgląd kabiny 3D na ul. Skrzydlatej — wyjazd z WORD i decyzje w Etapie 2
+    </div>
 
-      <div class="results-stats-row results-stats-5">
-        <div class="res-stat">
-          <span class="res-label">Wynik</span>
-          <strong id="res-score">9 / 10</strong>
-        </div>
-        <div class="res-stat">
-          <span class="res-label">Skuteczność</span>
-          <strong id="res-percent">90%</strong>
-        </div>
-        <div class="res-stat">
-          <span class="res-label">Błędy krytyczne</span>
-          <strong id="res-critical">0</strong>
-        </div>
-        <div class="res-stat">
-          <span class="res-label">Obserwacja (głowa)</span>
-          <strong id="res-look">8 / 10</strong>
-        </div>
-        <div class="res-stat">
-          <span class="res-label">Rekord</span>
-          <strong id="res-best">90%</strong>
-        </div>
+    <!-- Mała mapa w rogu -->
+    <aside class="hud-minimap" aria-label="Mini-mapa wybranej trasy">
+      <svg id="hud-minimap-svg" viewBox="0 0 280 170"></svg>
+      <div class="hud-minimap-foot">
+        <span id="hud-minimap-dist">0 m</span>
+        <span>OSM · Elbląg</span>
       </div>
+    </aside>
 
-      <div class="results-categories" id="results-categories"></div>
+    <!-- Prędkościomierz i kierunkowskazy -->
+    <div class="hud-cluster" aria-label="Prędkościomierz i kierunkowskazy">
+      <span class="blinker" id="blinker-left" aria-label="Kierunkowskaz lewy">◀</span>
+      <div class="speedometer">
+        <strong id="hud-speed">0</strong>
+        <span>km/h</span>
+      </div>
+      <span class="blinker" id="blinker-right" aria-label="Kierunkowskaz prawy">▶</span>
+    </div>
 
-      <div class="results-breakdown" id="results-breakdown"></div>
+    <!-- Rozglądanie się Q / E (na telefonie przyciski) -->
+    <div class="hud-look-controls" aria-label="Rozglądanie się">
+      <button type="button" class="hud-look-btn" id="btn-look-left">◀ Lewo <kbd>Q</kbd></button>
+      <button type="button" class="hud-look-btn" id="btn-look-center" title="Patrz prosto">Prosto</button>
+      <button type="button" class="hud-look-btn" id="btn-look-right">Prawo <kbd>E</kbd> ▶</button>
+    </div>
 
-      <div class="results-actions">
-        <button type="button" class="btn btn-outline" id="btn-retry-wrong" hidden>Powtórz błędne miejsca</button>
-        <button type="button" class="btn btn-primary" id="btn-play-again">Jedź całą trasę jeszcze raz →</button>
+    <!-- Nakładka pauzy -->
+    <div class="pause-overlay" id="pause-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="pause-card">
+        <h2 id="pause-title">Pauza</h2>
+        <p id="pause-route-name">Wybrana trasa</p>
+        <button type="button" class="btn-pause-primary" id="btn-resume">Wznów</button>
+        <button type="button" class="btn-pause-secondary" id="btn-pause-exit">Wyjdź do menu</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Minimal Footer -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>ZdamTo · Elbląg</strong> — symulator trasy na prawo jazdy kat. B inspirowany układem dróg przy al. Tysiąclecia (DW 500), ul. Jana Kilińskiego, Malborskiej, Romualda Mielczarskiego, Lotniczej 35 i WORD Elbląg (ul. Skrzydlata 1).
-      </div>
-      <div class="footer-note">
-        Materiał edukacyjny zgodny z polskim Prawem o ruchu drogowym. Pojazd egzaminacyjny WORD Elbląg: Kia Rio IV.
-      </div>
-    </div>
-  </footer>
-
-  <script src="js/elblag-data.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/satellite-stage.js"></script>
-  <script src="js/map-renderer.js"></script>
-  <script src="js/scene-engine.js"></script>
-  <script src="js/view-3d.js"></script>
-  <script src="js/app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

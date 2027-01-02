@@ -1,41 +1,37 @@
-# ZdamTo · Elbląg
+# ZdamTo · Elbląg (Symulator 3D — Three.js + OpenStreetMap)
 
-Interaktywna gra symulacyjna do ćwiczenia trasy na prawo jazdy kategorii B w **Elblągu** (WORD Elbląg, pojazd egzaminacyjny: **Kia Rio IV**).
+Przebudowa projektu na symulator tras egzaminacyjnych kat. B w **Elblągu** (`WORD Elbląg, ul. Skrzydlata 1`, pojazd: **Kia Rio IV**). Cel: nauka podejmowania decyzji na drodze z fotela kierowcy (bez ręcznego sterowania autem).
 
-## Trasa w grze (na podstawie prawdziwej mapy Elbląga)
+## Etap 1 (gotowy)
+- **Prosta strona startowa** (`index.html`, `css/styles.css`, `js/main.js`): wybór WORD, 3 karty tras z nazwą, długością i małą mapką SVG z prawdziwych współrzędnych OpenStreetMap oraz przycisk **`Start →`**. Usunięte zbędne podglądy, liczniki i przełączniki.
+- **Pełnoekranowe okno gry Three.js** (`js/cockpit-3d.js`, lokalny `vendor/three/three.module.min.js` v0.170.0 na licencji **MIT**):
+  - widok z fotela kierowcy (ruch prawostronny w Polsce — kierownica po lewej, maska Kia Rio IV, słupki A, lusterko wsteczne i boczne, ekran LCD w desce),
+  - rzeczywiste drogi (`55` odcinków) i budynki (`217` brył z `building:levels`) wokół wyjazdu z `WORD Elbląg` na `ul. Skrzydlatą` pobrane z OpenStreetMap,
+  - HUD: mała mapa trasy w rogu (`js/minimap.js`), prędkościomierz (`0 km/h`), kierunkowskazy, przycisk **Pełny ekran**, **Pauza** (`P` / `Esc`) oraz **Menu**,
+  - płynne rozglądanie się **`Q` / `E`** (przyciski dotykowe na telefonie lub przeciągnięcie myszką) — zero WSAD/strzałek/gazu.
 
-Pętla o długości **3,3 km** domyślnie startuje **od WORD Elbląg** (`ul. Skrzydlata 1`) i prowadzi w kierunku `DW 500` (z przełącznikiem **Od WORD | Do WORD**):
+## Dane OpenStreetMap i lista braków do sprawdzenia w Street View
+Wszystkie trasy zapisane są w łatwym do ręcznej edycji pliku **[`data/routes.js`](data/routes.js)** (źródło: **OpenStreetMap API 0.6, ODbL**, snapshot z dnia `2027-01-02`):
 
-1. **ul. Skrzydlata 1 · WORD Elbląg** — wyjazd ze strefy ruchu (`D-52`) i przejście (`D-6`)
-2. **ul. Lotnicza 35 (przystanek Lotnicza – Fredry)** — zielona strzałka warunkowa (`S-2`)
-3. **Zatorze · ul. Fredry** — zatrzymanie min. 10 m od przejścia i skrzyżowania (`D-6`)
-4. **Zatorze · ul. Romualda Mielczarskiego (SP nr 14 / INPRO Forma)** — rowerzysta i linia podwójna ciągła `P-4` (`B-33`)
-5. **Zatorze · ul. Malborska / Mielczarskiego** — znak `B-20 STOP` i linia `P-12`
-6. **Zatorze · przejazd kolejowy** — podnoszące się rogatki przy migającym czerwonym świetle (`A-9`, `G-3`)
-7. **Osiek · ul. Zagonowa** — autobus ZKM Elbląg linii 13 wyjeżdżający z przystanku (`D-15`)
-8. **Osiek · ul. Czerniakowska** — skrzyżowanie równorzędne (`A-5`, reguła prawej ręki)
-9. **Osiek · Activity Park** — piłka wytaczająca się spomiędzy zaparkowanych aut (`A-17`)
-10. **DW 500 (al. Tysiąclecia) / ul. Jana Kilińskiego** — wjazd na główną / skręt z ustąpieniem pieszemu (`D-1`, `D-6`)
+1. **Wyjazd z WORD → Rondo Leer → Fredry** (`508 m`) — `Skrzydlata`, `Rondo Leer`, `Lotnicza` (`4 obiekty OSM`).
+2. **Pętla Zatorze · powrót do WORD** (`1,96 km`) — `Skrzydlata`, `Rondo Leer`, `Lotnicza`, `Aleksandra Fredry`, `Malborska`, `Jana Kilińskiego`, `Romualda Mielczarskiego`, `Skrzydlata` (`7 obiektów OSM`).
+3. **Malborska (tory PKP) → al. Tysiąclecia** (`1,69 km`) — `Skrzydlata`, `Rondo Leer`, `Lotnicza`, `Aleksandra Fredry`, `Malborska` (`13 obiektów OSM`, w tym **3 tory kolejowe** potwierdzone w OSM).
 
-## Najważniejsze funkcje
+> **Ważne (brak wymyślonych danych):** w OpenStreetMap dla tego obszaru brakuje większości tagów `maxspeed` oraz prawie wszystkich znaków pionowych (`highway=stop` / `give_way`). Pełna lista miejsc do ręcznej weryfikacji w Street View znajduje się w tablicy `toVerifyStreetView` w `data/routes.js` oraz pod zwijanym linkiem na stronie startowej.
 
-- **Widok 3D z kabiny kierowcy** (`js/view-3d.js`) z perspektywicznymi, wyraźnymi znakami drogowymi na słupkach (`D-52`, `S-2`, `B-20`, `A-9`, `G-3`, `A-17`, `A-5`, `D-15`, `B-33`, `D-6`, `D-1`), maską i kierownicą Kia Rio IV.
-- **Obowiązkowe rozglądanie się (obserwacja głowy)** przed pasami, skrzyżowaniami, przejazdem kolejowym i znakiem STOP: przyciski *Lewo / Prawo*, klawisze **`Q` / `E`** (lub strzałki) albo przeciągnięcie szyby myszką / palcem. Wynik **Obserwacja (głowa)** trafia do końcowego arkusza WORD.
-- **Osobne okno egzaminu 3D** (*Otwórz egzamin 3D →* / *Okno 3D ↗*) z szerokim widokiem z kabiny, pływającą mini-mapą trasy z żywym śladem od WORD i dolnym panelem decyzji.
-- **Tryby widoku drogi**: przełącznik **`3D | Satelita | 2.5D`**.
-- **Prawdziwe zdjęcia satelitarne** (Esri World Imagery, bez klucza API i znaków wodnych) z polskimi etykietami ulic, plus zakładki **OSM** (OpenStreetMap) i **Schemat** (offline SVG).
-- **Tryby gry**: *Cała trasa* (ciągły przejazd i zbiorczy arkusz PRD na końcu), *Tryb nauki* i *Tryb egzaminu* (zegar 15 s i błędy krytyczne).
-- **Warianty trasy**: pełna pętla (10 przystanków) lub skrót (4 przystanki).
-- **Dźwięki opcjonalne** (Web Audio API, domyślnie wyciszone) i zapis rekordu w `localStorage`.
+## Plan kolejnych etapów
+- **Etap 2:** automatyczny wyjazd z placu WORD, jedno przejście dla pieszych i jeden STOP z pełną procedurą decyzji (zablokowane odpowiedzi do czasu spojrzenia w lewo i prawo).
+- **Etap 3:** cała pierwsza trasa z losowanymi sytuacjami, hamowaniem awaryjnym po błędzie i arkuszem wyników.
+- **Etap 4:** rozbudowa oprawy 3D i kolejne trasy.
 
 ## Uruchomienie lokalnie
-
-Projekt nie wymaga bundlera ani instalacji pakietów. Wystarczy otworzyć `index.html` albo uruchomić lokalny serwer:
+Ze względu na moduły ES (`type="module"`), uruchom prosty serwer HTTP:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-## Live Demo
+i otwórz wyświetlony adres w przeglądarce.
 
-Wersja online działa na GitHub Pages: **https://arturkk000-ctrl.github.io/zdam-to/**
+## Wersja online
+https://arturkk000-ctrl.github.io/zdam-to/
